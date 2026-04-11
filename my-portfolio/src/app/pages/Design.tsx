@@ -1,9 +1,9 @@
-import { motion } from "motion/react";
-import { ProjectCard } from "../components/ProjectCard";
-import { projectsData } from "../data/projects";
+import { motion } from 'motion/react';
+import { ProjectCard } from '../components/ProjectCard';
+import { projectsData } from '../data/projects';
 
-const CATEGORY_COLOR = "#891814";
-const CATEGORY_KEY = "design";
+const CATEGORY_COLOR = '#a855f7';
+const CATEGORY_KEY = 'design';
 
 export function Design() {
   const projects = projectsData[CATEGORY_KEY].projects;
@@ -16,7 +16,8 @@ export function Design() {
           className="mb-12 sm:mb-16 space-y-3 sm:space-y-4"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}>
+          transition={{ duration: 0.6 }}
+        >
           <motion.div
             className="w-16 h-1 rounded-full"
             style={{ backgroundColor: CATEGORY_COLOR }}
@@ -24,12 +25,9 @@ export function Design() {
             animate={{ width: 64 }}
             transition={{ delay: 0.3, duration: 0.6 }}
           />
-          <h1 className="text-3xl sm:text-4xl md:text-5xl tracking-tighter">
-            Design
-          </h1>
+          <h1 className="text-3xl sm:text-4xl md:text-5xl tracking-tighter">Design</h1>
           <p className="text-base sm:text-xl text-gray-500 max-w-2xl leading-relaxed">
-            Visual design work spanning branding, UI/UX, and creative
-            exploration.
+            Visual design work spanning branding, UI/UX, and creative exploration.
           </p>
         </motion.div>
 

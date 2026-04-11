@@ -7,7 +7,7 @@ import { useState } from "react";
 export const categories = {
   photography: { name: "Photography", color: "#f59e0b" },
   webdev: { name: "Web Dev", color: "#3b82f6" },
-  design: { name: "Design", color: "#891814" },
+  design: { name: "Design", color: "#a855f7" },
   other: { name: "Other", color: "#10b981" },
 };
 
@@ -22,7 +22,7 @@ export function Navigation({ currentCategory }: NavigationProps) {
     const category = Object.entries(categories).find(([key]) =>
       window.location.pathname.includes(key),
     );
-    return category ? category[1].color : "#891814";
+    return category ? category[1].color : "#8b5cf6";
   };
 
   const toggleMenu = () => setIsMenuOpen(!isMenuOpen);

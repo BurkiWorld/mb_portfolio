@@ -17,6 +17,8 @@ export interface Project {
     results?: string;
   };
   additionalImages?: string[];
+  videos?: { url: string; title: string }[];
+  collaborators?: Array<string | { name: string; url: string }>;
 }
 
 interface CategoryData {
@@ -131,11 +133,15 @@ export const projectsData: Record<string, CategoryData> = {
         imageUrl: 'https://images.unsplash.com/flagged/photo-1576697010739-6373b63f3204?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHx3b3Jrc3BhY2UlMjBkZXNrJTIwbGFwdG9wfGVufDF8fHx8MTc3NTIwNzU0NHww&ixlib=rb-4.1.0&q=80&w=1080',
         date: 'February 2026',
         category: 'E-Commerce',
-        link: '#',
+        link: 'https://example.com',
         tools: ['React', 'Node.js', 'PostgreSQL', 'Stripe', 'AWS'],
         role: 'Lead Developer',
         client: 'Retail Client',
         duration: '6 months',
+        collaborators: [
+          { name: 'Sarah Johnson', url: 'https://example.com/sarah' },
+          { name: 'Mike Chen', url: 'https://example.com/mike' }
+        ],
         fullDescription: {
           overview: 'A full-featured e-commerce platform built from scratch, featuring real-time inventory management, secure payment processing, and an intuitive admin dashboard. The platform handles thousands of products and processes hundreds of transactions daily.',
           challenge: 'Building a scalable solution that could handle high traffic during sales events while maintaining fast load times and secure transactions. Integration with existing inventory systems was also complex.',
@@ -145,6 +151,12 @@ export const projectsData: Record<string, CategoryData> = {
         additionalImages: [
           'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1080',
           'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=1080',
+        ],
+        videos: [
+          {
+            url: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+            title: 'Platform Demo & Walkthrough'
+          }
         ],
       },
       {
@@ -220,7 +232,7 @@ export const projectsData: Record<string, CategoryData> = {
   },
   design: {
     name: 'Design',
-    color: '#891814',
+    color: '#a855f7',
     projects: [
       {
         id: 'brand-identity',
@@ -233,6 +245,10 @@ export const projectsData: Record<string, CategoryData> = {
         role: 'Brand Designer',
         client: 'Tech Startup',
         duration: '3 months',
+        collaborators: [
+          { name: 'Anna Schmidt', url: 'https://example.com/anna' },
+          { name: 'Max Müller', url: 'https://example.com/max' }
+        ],
         fullDescription: {
           overview: 'A comprehensive brand identity system created for a technology startup, including logo design, color palette, typography system, and complete brand guidelines. The identity needed to feel modern, trustworthy, and innovative.',
           challenge: 'Creating a distinctive brand identity in the crowded tech space while ensuring it would work across digital and physical applications. The brand needed to appeal to both B2B and B2C audiences.',
@@ -349,6 +365,11 @@ export const projectsData: Record<string, CategoryData> = {
         role: 'Collaborator',
         client: 'Various',
         duration: '6 months',
+        collaborators: [
+          { name: 'Julia Weber', url: 'https://example.com/julia' },
+          'Thomas Klein',
+          { name: 'Lisa Hoffmann', url: 'https://example.com/lisa' }
+        ],
         fullDescription: {
           overview: 'A series of collaborative projects working with other designers, developers, and artists. These projects combine different skillsets and perspectives to create work that wouldn\'t be possible individually.',
           challenge: 'Coordinating across different working styles, timezones, and creative visions. Ensuring everyone\'s contributions are valued while maintaining project cohesion.',
