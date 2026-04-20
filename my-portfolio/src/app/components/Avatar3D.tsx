@@ -1,11 +1,11 @@
-import { motion } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { motion } from "motion/react";
+import { useEffect, useState } from "react";
 
 interface Avatar3DProps {
   hatColor?: string;
 }
 
-export function Avatar3D({ hatColor = '#e74c3c' }: Avatar3DProps) {
+export function Avatar3D({ hatColor = "#e74c3c" }: Avatar3DProps) {
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
@@ -15,8 +15,8 @@ export function Avatar3D({ hatColor = '#e74c3c' }: Avatar3DProps) {
       setMousePosition({ x, y });
     };
 
-    window.addEventListener('mousemove', handleMouseMove);
-    return () => window.removeEventListener('mousemove', handleMouseMove);
+    window.addEventListener("mousemove", handleMouseMove);
+    return () => window.removeEventListener("mousemove", handleMouseMove);
   }, []);
 
   return (
@@ -27,24 +27,43 @@ export function Avatar3D({ hatColor = '#e74c3c' }: Avatar3DProps) {
           rotateY: mousePosition.x,
           rotateX: -mousePosition.y,
         }}
-        transition={{ type: 'spring', stiffness: 100, damping: 20 }}
-        style={{ transformStyle: 'preserve-3d' }}
-      >
+        transition={{ type: "spring", stiffness: 100, damping: 20 }}
+        style={{ transformStyle: "preserve-3d" }}>
         <svg
           width="400"
           height="500"
           viewBox="0 0 400 500"
-          className="drop-shadow-2xl"
-        >
+          className="drop-shadow-2xl">
           {/* Shadow */}
           <ellipse cx="200" cy="480" rx="80" ry="15" fill="rgba(0,0,0,0.2)" />
 
           {/* Legs */}
-          <rect x="160" y="350" width="30" height="120" rx="15" fill="#2c3e50" />
-          <rect x="210" y="350" width="30" height="120" rx="15" fill="#2c3e50" />
+          <rect
+            x="160"
+            y="350"
+            width="30"
+            height="120"
+            rx="15"
+            fill="#2c3e50"
+          />
+          <rect
+            x="210"
+            y="350"
+            width="30"
+            height="120"
+            rx="15"
+            fill="#2c3e50"
+          />
 
           {/* Body */}
-          <rect x="140" y="220" width="120" height="140" rx="15" fill="#8b5cf6" />
+          <rect
+            x="140"
+            y="220"
+            width="120"
+            height="140"
+            rx="15"
+            fill="#891814"
+          />
 
           {/* Arms */}
           <motion.rect
@@ -53,10 +72,14 @@ export function Avatar3D({ hatColor = '#e74c3c' }: Avatar3DProps) {
             width="30"
             height="100"
             rx="15"
-            fill="#8b5cf6"
+            fill="#891814"
             animate={{ rotate: [0, -10, 0] }}
-            transition={{ duration: 2, repeat: Infinity, repeatType: 'reverse' }}
-            style={{ transformOrigin: '115px 240px' }}
+            transition={{
+              duration: 2,
+              repeat: Infinity,
+              repeatType: "reverse",
+            }}
+            style={{ transformOrigin: "115px 240px" }}
           />
           <motion.rect
             x="270"
@@ -64,10 +87,14 @@ export function Avatar3D({ hatColor = '#e74c3c' }: Avatar3DProps) {
             width="30"
             height="100"
             rx="15"
-            fill="#8b5cf6"
+            fill="#891814"
             animate={{ rotate: [0, 10, 0] }}
-            transition={{ duration: 2, repeat: Infinity, repeatType: 'reverse' }}
-            style={{ transformOrigin: '285px 240px' }}
+            transition={{
+              duration: 2,
+              repeat: Infinity,
+              repeatType: "reverse",
+            }}
+            style={{ transformOrigin: "285px 240px" }}
           />
 
           {/* Neck */}
@@ -79,8 +106,7 @@ export function Avatar3D({ hatColor = '#e74c3c' }: Avatar3DProps) {
               x: mousePosition.x * 0.5,
               y: mousePosition.y * 0.3,
             }}
-            transition={{ type: 'spring', stiffness: 150, damping: 15 }}
-          >
+            transition={{ type: "spring", stiffness: 150, damping: 15 }}>
             <circle cx="200" cy="150" r="60" fill="#ffdbac" />
 
             {/* Beanie */}
@@ -98,7 +124,7 @@ export function Avatar3D({ hatColor = '#e74c3c' }: Avatar3DProps) {
               r="12"
               animate={{ fill: hatColor }}
               transition={{ duration: 0.3 }}
-              style={{ filter: 'brightness(0.85)' }}
+              style={{ filter: "brightness(0.85)" }}
             />
 
             {/* Glasses frame */}
@@ -162,9 +188,9 @@ export function Avatar3D({ hatColor = '#e74c3c' }: Avatar3DProps) {
         className="absolute inset-0 -z-10"
         animate={{
           background: [
-            'radial-gradient(circle at 30% 50%, rgba(139, 92, 246, 0.1) 0%, transparent 50%)',
-            'radial-gradient(circle at 70% 50%, rgba(139, 92, 246, 0.1) 0%, transparent 50%)',
-            'radial-gradient(circle at 30% 50%, rgba(139, 92, 246, 0.1) 0%, transparent 50%)',
+            "radial-gradient(circle at 30% 50%, rgba(139, 92, 246, 0.1) 0%, transparent 50%)",
+            "radial-gradient(circle at 70% 50%, rgba(139, 92, 246, 0.1) 0%, transparent 50%)",
+            "radial-gradient(circle at 30% 50%, rgba(139, 92, 246, 0.1) 0%, transparent 50%)",
           ],
         }}
         transition={{ duration: 8, repeat: Infinity }}

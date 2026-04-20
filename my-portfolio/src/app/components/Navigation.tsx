@@ -3,26 +3,34 @@ import { motion, AnimatePresence } from "motion/react";
 import { Logo } from "./Logo";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
+import orangeBeanie from "../../imports/3d_Cartoon_MB_Beanieonly_orange.png";
+import blueBeanie from "../../imports/3d_Cartoon_MB_Beanieonly_blau.png";
+import redBeanie from "../../imports/3d_Cartoon_MB_redBeanie.png";
+import greenBeanie from "../../imports/3d_Cartoon_MB_Beanieonly_green.png";
 
 export const categories = {
   photography: { name: "Photography", color: "#f59e0b" },
   webdev: { name: "Web Dev", color: "#3b82f6" },
-  design: { name: "Design", color: "#a855f7" },
+  design: { name: "Design", color: "#891814" },
   other: { name: "Other", color: "#10b981" },
 };
 
 interface NavigationProps {
   currentCategory: string;
+  setOverlayImage?: (image: string | null) => void;
 }
 
-export function Navigation({ currentCategory }: NavigationProps) {
+export function Navigation({
+  currentCategory,
+  setOverlayImage,
+}: NavigationProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const getCurrentColor = () => {
     const category = Object.entries(categories).find(([key]) =>
       window.location.pathname.includes(key),
     );
-    return category ? category[1].color : "#8b5cf6";
+    return category ? category[1].color : "#891814";
   };
 
   const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
@@ -57,6 +65,10 @@ export function Navigation({ currentCategory }: NavigationProps) {
           <div className="hidden md:flex items-center gap-8">
             <NavLink
               to="/photography"
+              onMouseEnter={() =>
+                setOverlayImage && setOverlayImage(orangeBeanie)
+              }
+              onMouseLeave={() => setOverlayImage && setOverlayImage(null)}
               className={({ isActive }) =>
                 `text-sm tracking-wide transition-all hover:opacity-60 ${
                   isActive ? "opacity-100" : "opacity-40"
@@ -66,6 +78,10 @@ export function Navigation({ currentCategory }: NavigationProps) {
             </NavLink>
             <NavLink
               to="/webdev"
+              onMouseEnter={() =>
+                setOverlayImage && setOverlayImage(blueBeanie)
+              }
+              onMouseLeave={() => setOverlayImage && setOverlayImage(null)}
               className={({ isActive }) =>
                 `text-sm tracking-wide transition-all hover:opacity-60 ${
                   isActive ? "opacity-100" : "opacity-40"
@@ -75,6 +91,8 @@ export function Navigation({ currentCategory }: NavigationProps) {
             </NavLink>
             <NavLink
               to="/design"
+              onMouseEnter={() => setOverlayImage && setOverlayImage(redBeanie)}
+              onMouseLeave={() => setOverlayImage && setOverlayImage(null)}
               className={({ isActive }) =>
                 `text-sm tracking-wide transition-all hover:opacity-60 ${
                   isActive ? "opacity-100" : "opacity-40"
@@ -84,6 +102,10 @@ export function Navigation({ currentCategory }: NavigationProps) {
             </NavLink>
             <NavLink
               to="/other"
+              onMouseEnter={() =>
+                setOverlayImage && setOverlayImage(greenBeanie)
+              }
+              onMouseLeave={() => setOverlayImage && setOverlayImage(null)}
               className={({ isActive }) =>
                 `text-sm tracking-wide transition-all hover:opacity-60 ${
                   isActive ? "opacity-100" : "opacity-40"

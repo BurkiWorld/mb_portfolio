@@ -232,7 +232,7 @@ export const projectsData: Record<string, CategoryData> = {
   },
   design: {
     name: 'Design',
-    color: '#a855f7',
+    color: '#891814',
     projects: [
       {
         id: 'brand-identity',
