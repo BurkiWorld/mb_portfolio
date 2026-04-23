@@ -1,11 +1,11 @@
-import { motion } from 'motion/react';
-import { ProjectCard } from '../components/ProjectCard';
-import { projectsData } from '../data/projects';
+import { motion } from "motion/react";
+import { ProjectCard } from "../components/ProjectCard";
+import { projectsData } from "../data/projects";
 
-const CATEGORY_COLOR = '#f59e0b';
-const CATEGORY_KEY = 'photography';
+const CATEGORY_COLOR = "#f59e0b";
+const CATEGORY_KEY = "fotografie";
 
-export function Photography() {
+export function Fotografie() {
   const projects = projectsData[CATEGORY_KEY].projects;
 
   return (
@@ -16,8 +16,7 @@ export function Photography() {
           className="mb-12 sm:mb-16 space-y-3 sm:space-y-4"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-        >
+          transition={{ duration: 0.6 }}>
           <motion.div
             className="w-16 h-1 rounded-full"
             style={{ backgroundColor: CATEGORY_COLOR }}
@@ -25,9 +24,12 @@ export function Photography() {
             animate={{ width: 64 }}
             transition={{ delay: 0.3, duration: 0.6 }}
           />
-          <h1 className="text-3xl sm:text-4xl md:text-5xl tracking-tighter">Photography</h1>
+          <h1 className="text-3xl sm:text-4xl md:text-5xl tracking-tighter">
+            Fotografie
+          </h1>
           <p className="text-base sm:text-xl text-gray-500 max-w-2xl leading-relaxed">
-            A collection of visual stories captured through the lens, exploring light, composition, and emotion.
+            Eine Sammlung visueller Geschichten, eingefangen durch die Linse,
+            die Licht, Komposition und Emotionen erforschen.{" "}
           </p>
         </motion.div>
 

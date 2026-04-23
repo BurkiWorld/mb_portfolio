@@ -1,8 +1,8 @@
-import { motion, AnimatePresence, useScroll, useTransform } from 'motion/react';
-import { useParams, useNavigate, Link } from 'react-router';
-import { ArrowLeft, ExternalLink, Calendar, Tag, Users, X } from 'lucide-react';
-import { projectsData } from '../data/projects';
-import { useState, useRef, useEffect } from 'react';
+import { motion, AnimatePresence, useScroll, useTransform } from "motion/react";
+import { useParams, useNavigate, Link } from "react-router";
+import { ArrowLeft, ExternalLink, Calendar, Tag, Users, X } from "lucide-react";
+import { projectsData } from "../data/projects";
+import { useState, useRef, useEffect } from "react";
 
 export function ProjectDetail() {
   const { projectId } = useParams();
@@ -10,33 +10,51 @@ export function ProjectDetail() {
   const location = window.location.pathname;
 
   // Extract category from path
-  const category = location.split('/')[1];
+  const category = location.split("/")[1];
 
-  const categoryData = category ? projectsData[category as keyof typeof projectsData] : null;
-  const project = categoryData?.projects.find(p => p.id === projectId);
-  const isPhotography = category === 'photography';
+  const categoryData = category
+    ? projectsData[category as keyof typeof projectsData]
+    : null;
+  const project = categoryData?.projects.find((p) => p.id === projectId);
+  const isFotografie = category === "fotografie";
 
   if (!project || !categoryData) {
     return (
       <div className="min-h-screen flex items-center justify-center px-4">
         <div className="text-center space-y-4">
           <h1 className="text-xl sm:text-2xl">Project not found</h1>
-          <Link to="/" className="text-gray-500 hover:text-gray-900 text-sm sm:text-base">
-            Go back home
+          <Link
+            to="/"
+            className="text-gray-500 hover:text-gray-900 text-sm sm:text-base">
+            Zurück zur Startseite
           </Link>
         </div>
       </div>
     );
   }
 
-  if (isPhotography) {
-    return <PhotographyLayout project={project} categoryData={categoryData} category={category} navigate={navigate} />;
+  if (isFotografie) {
+    return (
+      <FotografieLayout
+        project={project}
+        categoryData={categoryData}
+        category={category}
+        navigate={navigate}
+      />
+    );
   }
 
-  return <PortfolioLayout project={project} categoryData={categoryData} category={category} navigate={navigate} />;
+  return (
+    <PortfolioLayout
+      project={project}
+      categoryData={categoryData}
+      category={category}
+      navigate={navigate}
+    />
+  );
 }
 
-function PhotographyLayout({ project, categoryData, category, navigate }: any) {
+function FotografieLayout({ project, categoryData, category, navigate }: any) {
   const allImages = [project.imageUrl, ...(project.additionalImages || [])];
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [selectedImage, setSelectedImage] = useState(0);
@@ -59,35 +77,36 @@ function PhotographyLayout({ project, categoryData, category, navigate }: any) {
   };
 
   const prevImage = () => {
-    setSelectedImage((prev) => (prev - 1 + allImages.length) % allImages.length);
+    setSelectedImage(
+      (prev) => (prev - 1 + allImages.length) % allImages.length,
+    );
   };
 
   useEffect(() => {
     const handleKeyPress = (e: KeyboardEvent) => {
       if (!lightboxOpen) return;
 
-      if (e.key === 'Escape') {
+      if (e.key === "Escape") {
         closeLightbox();
-      } else if (e.key === 'ArrowLeft') {
+      } else if (e.key === "ArrowLeft") {
         prevImage();
-      } else if (e.key === 'ArrowRight') {
+      } else if (e.key === "ArrowRight") {
         nextImage();
       }
     };
 
-    window.addEventListener('keydown', handleKeyPress);
-    return () => window.removeEventListener('keydown', handleKeyPress);
+    window.addEventListener("keydown", handleKeyPress);
+    return () => window.removeEventListener("keydown", handleKeyPress);
   }, [lightboxOpen, selectedImage]);
 
   return (
     <>
       <div className="min-h-screen bg-black">
         {/* Hero Section with Parallax */}
-        <div ref={heroRef} className="relative h-[65vh] sm:h-[75vh] overflow-hidden">
-          <motion.div
-            className="absolute inset-0"
-            style={{ scale: heroScale }}
-          >
+        <div
+          ref={heroRef}
+          className="relative h-[65vh] sm:h-[75vh] overflow-hidden">
+          <motion.div className="absolute inset-0" style={{ scale: heroScale }}>
             <img
               src={allImages[0]}
               alt={project.title}
@@ -98,17 +117,15 @@ function PhotographyLayout({ project, categoryData, category, navigate }: any) {
 
           <motion.div
             className="relative h-full flex flex-col justify-between p-6 sm:p-10"
-            style={{ opacity: heroOpacity }}
-          >
+            style={{ opacity: heroOpacity }}>
             <motion.button
               onClick={() => navigate(`/${category}`)}
               className="flex items-center gap-2 text-white/80 hover:text-white transition-colors w-fit"
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
-              whileHover={{ x: -4 }}
-            >
+              whileHover={{ x: -4 }}>
               <ArrowLeft className="w-5 h-5" />
-              <span>Back to {categoryData.name}</span>
+              <span>Zurück zu {categoryData.name}</span>
             </motion.button>
 
             <div className="flex-1 flex items-center justify-center">
@@ -116,8 +133,7 @@ function PhotographyLayout({ project, categoryData, category, navigate }: any) {
                 className="text-center space-y-4 sm:space-y-6 max-w-5xl"
                 initial={{ opacity: 0, y: 40 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.2 }}
-              >
+                transition={{ duration: 0.8, delay: 0.2 }}>
                 <motion.div
                   className="w-20 h-1 rounded-full mx-auto"
                   style={{ backgroundColor: categoryData.color }}
@@ -151,9 +167,10 @@ function PhotographyLayout({ project, categoryData, category, navigate }: any) {
               className="flex justify-center pb-4"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ delay: 1, duration: 0.8 }}
-            >
-              <div className="text-white/60 text-xs sm:text-sm animate-bounce">Scroll to explore</div>
+              transition={{ delay: 1, duration: 0.8 }}>
+              <div className="text-white/60 text-xs sm:text-sm animate-bounce">
+                Skrollen für mehr
+              </div>
             </motion.div>
           </motion.div>
         </div>
@@ -168,18 +185,18 @@ function PhotographyLayout({ project, categoryData, category, navigate }: any) {
               {allImages.slice(1).map((image, index) => {
                 // Different size patterns for variety - mixed widths and heights
                 const patterns = [
-                  { cols: 2, rows: 2 },      // Small square
-                  { cols: 3, rows: 4 },      // Wide tall
-                  { cols: 2, rows: 5 },      // Narrow very tall
-                  { cols: 4, rows: 2 },      // Wide short
-                  { cols: 2, rows: 3 },      // Medium portrait
-                  { cols: 3, rows: 3 },      // Big square
-                  { cols: 4, rows: 4 },      // Very large
-                  { cols: 2, rows: 2 },      // Small square
-                  { cols: 3, rows: 2 },      // Wide short
-                  { cols: 2, rows: 4 },      // Narrow tall
-                  { cols: 6, rows: 3 },      // Full width
-                  { cols: 3, rows: 5 },      // Wide very tall
+                  { cols: 2, rows: 2 }, // Small square
+                  { cols: 3, rows: 4 }, // Wide tall
+                  { cols: 2, rows: 5 }, // Narrow very tall
+                  { cols: 4, rows: 2 }, // Wide short
+                  { cols: 2, rows: 3 }, // Medium portrait
+                  { cols: 3, rows: 3 }, // Big square
+                  { cols: 4, rows: 4 }, // Very large
+                  { cols: 2, rows: 2 }, // Small square
+                  { cols: 3, rows: 2 }, // Wide short
+                  { cols: 2, rows: 4 }, // Narrow tall
+                  { cols: 6, rows: 3 }, // Full width
+                  { cols: 3, rows: 5 }, // Wide very tall
                 ];
                 const pattern = patterns[index % patterns.length];
 
@@ -196,8 +213,7 @@ function PhotographyLayout({ project, categoryData, category, navigate }: any) {
                     viewport={{ once: true, margin: "-100px" }}
                     transition={{ delay: index * 0.08, duration: 0.6 }}
                     whileHover={{ scale: 1.02, y: -8 }}
-                    onClick={() => openLightbox(index + 1)}
-                  >
+                    onClick={() => openLightbox(index + 1)}>
                     <img
                       src={image}
                       alt={`${project.title} - Photo ${index + 2}`}
@@ -207,21 +223,21 @@ function PhotographyLayout({ project, categoryData, category, navigate }: any) {
                     <div
                       className="absolute inset-0 opacity-0 group-hover:opacity-30 transition-opacity duration-500"
                       style={{
-                        background: `linear-gradient(135deg, ${categoryData.color}40, transparent)`
+                        background: `linear-gradient(135deg, ${categoryData.color}40, transparent)`,
                       }}
                     />
                     <motion.div
                       className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                      initial={false}
-                    >
+                      initial={false}>
                       <div
                         className="px-6 py-3 rounded-full text-white backdrop-blur-sm border-2"
                         style={{
-                          backgroundColor: categoryData.color + '90',
-                          borderColor: categoryData.color
-                        }}
-                      >
-                        <span className="text-sm tracking-wide">View Full Size</span>
+                          backgroundColor: categoryData.color + "90",
+                          borderColor: categoryData.color,
+                        }}>
+                        <span className="text-sm tracking-wide">
+                          Volle Grösse anzeigen
+                        </span>
                       </div>
                     </motion.div>
                   </motion.div>
@@ -239,8 +255,7 @@ function PhotographyLayout({ project, categoryData, category, navigate }: any) {
               initial={{ opacity: 0 }}
               whileInView={{ opacity: 1 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.8 }}
-            >
+              transition={{ duration: 0.8 }}>
               <div className="text-center space-y-8">
                 <motion.div
                   className="w-24 h-1 rounded-full mx-auto"
@@ -250,20 +265,24 @@ function PhotographyLayout({ project, categoryData, category, navigate }: any) {
                   viewport={{ once: true }}
                   transition={{ duration: 0.8 }}
                 />
-                <h2 className="text-5xl md:text-6xl tracking-tighter">The Story</h2>
+                <h2 className="text-5xl md:text-6xl tracking-tighter">
+                  Die Story
+                </h2>
                 <p className="text-xl text-gray-600 leading-relaxed max-w-3xl mx-auto">
                   {project.fullDescription.overview}
                 </p>
 
                 {project.tools && project.tools.length > 0 && (
                   <div className="pt-12 space-y-6">
-                    <h3 className="text-2xl tracking-tight">Equipment & Tools</h3>
+                    <h3 className="text-2xl tracking-tight">
+                      Technologien & Tools
+                    </h3>
                     <div className="flex flex-wrap justify-center gap-3">
                       {project.tools.map((tool: string, index: number) => (
                         <motion.span
                           key={tool}
                           className="px-5 py-2.5 bg-white rounded-full text-sm border-2 shadow-sm"
-                          style={{ borderColor: categoryData.color + '30' }}
+                          style={{ borderColor: categoryData.color + "30" }}
                           initial={{ opacity: 0, y: 20 }}
                           whileInView={{ opacity: 1, y: 0 }}
                           viewport={{ once: true }}
@@ -271,9 +290,8 @@ function PhotographyLayout({ project, categoryData, category, navigate }: any) {
                           whileHover={{
                             scale: 1.05,
                             borderColor: categoryData.color,
-                            backgroundColor: categoryData.color + '10'
-                          }}
-                        >
+                            backgroundColor: categoryData.color + "10",
+                          }}>
                           {tool}
                         </motion.span>
                       ))}
@@ -292,20 +310,23 @@ function PhotographyLayout({ project, categoryData, category, navigate }: any) {
             initial={{ opacity: 0, y: 40 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
-          >
-            <h2 className="text-4xl md:text-5xl tracking-tighter">Let's Create Together</h2>
-            <p className="text-xl text-white/60">Have a project in mind? Let's bring your vision to life.</p>
+            transition={{ duration: 0.8 }}>
+            <h2 className="text-4xl md:text-5xl tracking-tighter">
+              Lassen Sie uns gemeinsam erstellen
+            </h2>
+            <p className="text-xl text-white/60">
+              Haben Sie ein Projekt im Sinn? Lasse deine Vision zum Leben
+              erwecken.
+            </p>
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
               <Link
                 to="/contact"
                 className="inline-flex items-center gap-2 px-10 py-4 rounded-full text-sm tracking-wide transition-all"
                 style={{
                   backgroundColor: categoryData.color,
-                  color: 'white'
-                }}
-              >
-                Get in Touch
+                  color: "white",
+                }}>
+                Kontakt aufnehmen
               </Link>
             </motion.div>
           </motion.div>
@@ -320,14 +341,12 @@ function PhotographyLayout({ project, categoryData, category, navigate }: any) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={closeLightbox}
-          >
+            onClick={closeLightbox}>
             <motion.button
               onClick={closeLightbox}
               className="absolute top-6 right-6 sm:top-10 sm:right-10 text-white/60 hover:text-white transition-colors z-20 p-2 rounded-full hover:bg-white/10"
               whileHover={{ scale: 1.1, rotate: 90 }}
-              whileTap={{ scale: 0.9 }}
-            >
+              whileTap={{ scale: 0.9 }}>
               <X className="w-8 h-8" />
             </motion.button>
 
@@ -338,8 +357,7 @@ function PhotographyLayout({ project, categoryData, category, navigate }: any) {
               }}
               className="absolute left-6 sm:left-10 text-white/60 hover:text-white transition-colors text-6xl z-20 p-4 rounded-full hover:bg-white/10"
               whileHover={{ scale: 1.2, x: -5 }}
-              whileTap={{ scale: 0.9 }}
-            >
+              whileTap={{ scale: 0.9 }}>
               ‹
             </motion.button>
 
@@ -350,8 +368,7 @@ function PhotographyLayout({ project, categoryData, category, navigate }: any) {
               }}
               className="absolute right-6 sm:right-10 text-white/60 hover:text-white transition-colors text-6xl z-20 p-4 rounded-full hover:bg-white/10"
               whileHover={{ scale: 1.2, x: 5 }}
-              whileTap={{ scale: 0.9 }}
-            >
+              whileTap={{ scale: 0.9 }}>
               ›
             </motion.button>
 
@@ -362,19 +379,17 @@ function PhotographyLayout({ project, categoryData, category, navigate }: any) {
               animate={{ opacity: 1, scale: 1, rotateY: 0 }}
               exit={{ opacity: 0, scale: 0.8, rotateY: -10 }}
               transition={{ duration: 0.5, ease: "easeOut" }}
-              onClick={(e) => e.stopPropagation()}
-            >
+              onClick={(e) => e.stopPropagation()}>
               <img
                 src={allImages[selectedImage]}
                 alt={`${project.title} - Photo ${selectedImage + 1}`}
-                className="w-full h-full object-contain rounded-lg"
+                className="w-full h-[70vh] object-contain rounded-lg"
               />
               <motion.div
                 className="text-center mt-6 space-y-2"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ delay: 0.3 }}
-              >
+                transition={{ delay: 0.3 }}>
                 <div className="text-white/80 text-lg tracking-wider">
                   {selectedImage + 1} / {allImages.length}
                 </div>
@@ -390,9 +405,8 @@ function PhotographyLayout({ project, categoryData, category, navigate }: any) {
               className="absolute bottom-10 left-1/2 -translate-x-1/2 text-white/40 text-xs tracking-wider"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ delay: 1 }}
-            >
-              Use arrow keys to navigate • ESC to close
+              transition={{ delay: 1 }}>
+              Verwenden Sie die Pfeiltasten zur Navigation • ESC zum Schließen
             </motion.div>
           </motion.div>
         )}
@@ -410,18 +424,16 @@ function PortfolioLayout({ project, categoryData, category, navigate }: any) {
           className="flex items-center gap-2 text-gray-500 hover:text-gray-900 transition-colors mb-8 sm:mb-12"
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
-          whileHover={{ x: -4 }}
-        >
+          whileHover={{ x: -4 }}>
           <ArrowLeft className="w-5 h-5" />
-          <span>Back to {categoryData.name}</span>
+          <span>Zurück zu {categoryData.name}</span>
         </motion.button>
 
         <motion.div
           className="space-y-6 mb-12"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-        >
+          transition={{ duration: 0.6 }}>
           <motion.div
             className="w-16 h-1 rounded-full"
             style={{ backgroundColor: categoryData.color }}
@@ -429,7 +441,9 @@ function PortfolioLayout({ project, categoryData, category, navigate }: any) {
             animate={{ width: 64 }}
             transition={{ delay: 0.2, duration: 0.6 }}
           />
-          <h1 className="text-4xl md:text-5xl tracking-tighter">{project.title}</h1>
+          <h1 className="text-4xl md:text-5xl tracking-tighter">
+            {project.title}
+          </h1>
           <p className="text-xl text-gray-500 leading-relaxed max-w-3xl">
             {project.description}
           </p>
@@ -449,34 +463,34 @@ function PortfolioLayout({ project, categoryData, category, navigate }: any) {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 text-sm hover:text-gray-900 transition-colors"
-                style={{ color: categoryData.color }}
-              >
+                style={{ color: categoryData.color }}>
                 <ExternalLink className="w-4 h-4" />
-                <span>View Live</span>
+                <span>Zeige Live</span>
               </a>
             )}
             {project.collaborators && project.collaborators.length > 0 && (
               <div className="flex items-center gap-2 text-sm text-gray-600">
                 <Users className="w-4 h-4" />
                 <div className="flex flex-wrap gap-1">
-                  {project.collaborators.map((collaborator: any, idx: number) => (
-                    <span key={idx}>
-                      {typeof collaborator === 'string' ? (
-                        collaborator
-                      ) : (
-                        <a
-                          href={collaborator.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="hover:underline"
-                          style={{ color: categoryData.color }}
-                        >
-                          {collaborator.name}
-                        </a>
-                      )}
-                      {idx < project.collaborators.length - 1 && ', '}
-                    </span>
-                  ))}
+                  {project.collaborators.map(
+                    (collaborator: any, idx: number) => (
+                      <span key={idx}>
+                        {typeof collaborator === "string" ? (
+                          collaborator
+                        ) : (
+                          <a
+                            href={collaborator.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="hover:underline"
+                            style={{ color: categoryData.color }}>
+                            {collaborator.name}
+                          </a>
+                        )}
+                        {idx < project.collaborators.length - 1 && ", "}
+                      </span>
+                    ),
+                  )}
                 </div>
               </div>
             )}
@@ -487,8 +501,7 @@ function PortfolioLayout({ project, categoryData, category, navigate }: any) {
           className="relative overflow-hidden rounded-2xl bg-gray-50 aspect-video mb-16"
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.3, duration: 0.6 }}
-        >
+          transition={{ delay: 0.3, duration: 0.6 }}>
           <img
             src={project.imageUrl}
             alt={project.title}
@@ -501,8 +514,7 @@ function PortfolioLayout({ project, categoryData, category, navigate }: any) {
             className="md:col-span-2 space-y-12"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4, duration: 0.6 }}
-          >
+            transition={{ delay: 0.4, duration: 0.6 }}>
             <div className="space-y-4">
               <h2 className="text-2xl tracking-tight">Project Overview</h2>
               <p className="text-gray-600 leading-relaxed">
@@ -513,21 +525,27 @@ function PortfolioLayout({ project, categoryData, category, navigate }: any) {
             {project.fullDescription?.challenge && (
               <div className="space-y-4">
                 <h2 className="text-2xl tracking-tight">The Challenge</h2>
-                <p className="text-gray-600 leading-relaxed">{project.fullDescription.challenge}</p>
+                <p className="text-gray-600 leading-relaxed">
+                  {project.fullDescription.challenge}
+                </p>
               </div>
             )}
 
             {project.fullDescription?.solution && (
               <div className="space-y-4">
                 <h2 className="text-2xl tracking-tight">The Solution</h2>
-                <p className="text-gray-600 leading-relaxed">{project.fullDescription.solution}</p>
+                <p className="text-gray-600 leading-relaxed">
+                  {project.fullDescription.solution}
+                </p>
               </div>
             )}
 
             {project.fullDescription?.results && (
               <div className="space-y-4">
                 <h2 className="text-2xl tracking-tight">Results</h2>
-                <p className="text-gray-600 leading-relaxed">{project.fullDescription.results}</p>
+                <p className="text-gray-600 leading-relaxed">
+                  {project.fullDescription.results}
+                </p>
               </div>
             )}
 
@@ -552,42 +570,48 @@ function PortfolioLayout({ project, categoryData, category, navigate }: any) {
               </div>
             )}
 
-            {project.additionalImages && project.additionalImages.length > 0 && (
-              <div className="space-y-6">
-                <h2 className="text-2xl tracking-tight">Project Gallery</h2>
-                <div className="grid grid-cols-1 gap-6">
-                  {project.additionalImages.map((image: string, index: number) => (
-                    <motion.div
-                      key={index}
-                      className="relative overflow-hidden rounded-xl bg-gray-50 aspect-video"
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.5 + index * 0.1, duration: 0.5 }}
-                    >
-                      <img
-                        src={image}
-                        alt={`${project.title} - Image ${index + 1}`}
-                        className="w-full h-full object-cover"
-                      />
-                    </motion.div>
-                  ))}
+            {project.additionalImages &&
+              project.additionalImages.length > 0 && (
+                <div className="space-y-6">
+                  <h2 className="text-2xl tracking-tight">Project Gallery</h2>
+                  <div className="grid grid-cols-1 gap-6">
+                    {project.additionalImages.map(
+                      (image: string, index: number) => (
+                        <motion.div
+                          key={index}
+                          className="relative overflow-hidden rounded-xl bg-gray-50 aspect-video"
+                          initial={{ opacity: 0, y: 20 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{
+                            delay: 0.5 + index * 0.1,
+                            duration: 0.5,
+                          }}>
+                          <img
+                            src={image}
+                            alt={`${project.title} - Image ${index + 1}`}
+                            className="w-full h-full object-cover"
+                          />
+                        </motion.div>
+                      ),
+                    )}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
           </motion.div>
 
           <motion.div
             className="space-y-8"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5, duration: 0.6 }}
-          >
+            transition={{ delay: 0.5, duration: 0.6 }}>
             {project.tools && project.tools.length > 0 && (
               <div className="space-y-4">
                 <h3 className="text-lg tracking-tight">Tools & Technologies</h3>
                 <div className="flex flex-wrap gap-2">
                   {project.tools.map((tool: string) => (
-                    <span key={tool} className="px-3 py-1 bg-gray-50 rounded-full text-sm border border-gray-200">
+                    <span
+                      key={tool}
+                      className="px-3 py-1 bg-gray-50 rounded-full text-sm border border-gray-200">
                       {tool}
                     </span>
                   ))}
@@ -598,7 +622,9 @@ function PortfolioLayout({ project, categoryData, category, navigate }: any) {
             {project.role && (
               <div className="space-y-4">
                 <h3 className="text-lg tracking-tight">My Role</h3>
-                <p className="text-gray-600 text-sm leading-relaxed">{project.role}</p>
+                <p className="text-gray-600 text-sm leading-relaxed">
+                  {project.role}
+                </p>
               </div>
             )}
 
@@ -606,23 +632,24 @@ function PortfolioLayout({ project, categoryData, category, navigate }: any) {
               <div className="space-y-4">
                 <h3 className="text-lg tracking-tight">Collaborators</h3>
                 <div className="space-y-2">
-                  {project.collaborators.map((collaborator: any, idx: number) => (
-                    <div key={idx} className="text-gray-600 text-sm">
-                      {typeof collaborator === 'string' ? (
-                        collaborator
-                      ) : (
-                        <a
-                          href={collaborator.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="hover:underline transition-colors"
-                          style={{ color: categoryData.color }}
-                        >
-                          {collaborator.name}
-                        </a>
-                      )}
-                    </div>
-                  ))}
+                  {project.collaborators.map(
+                    (collaborator: any, idx: number) => (
+                      <div key={idx} className="text-gray-600 text-sm">
+                        {typeof collaborator === "string" ? (
+                          collaborator
+                        ) : (
+                          <a
+                            href={collaborator.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="hover:underline transition-colors"
+                            style={{ color: categoryData.color }}>
+                            {collaborator.name}
+                          </a>
+                        )}
+                      </div>
+                    ),
+                  )}
                 </div>
               </div>
             )}
@@ -647,14 +674,14 @@ function PortfolioLayout({ project, categoryData, category, navigate }: any) {
           className="mt-20 pt-12 border-t border-gray-200 text-center space-y-6"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 0.8, duration: 0.6 }}
-        >
-          <h2 className="text-2xl tracking-tight">Interested in working together?</h2>
+          transition={{ delay: 0.8, duration: 0.6 }}>
+          <h2 className="text-2xl tracking-tight">
+            Bereit, Ihr nächstes Projekt zu starten?
+          </h2>
           <Link
             to="/contact"
-            className="inline-flex items-center gap-2 px-8 py-3 bg-black text-white rounded-full text-sm tracking-wide hover:bg-gray-800 transition-colors"
-          >
-            Get in Touch
+            className="inline-flex items-center gap-2 px-8 py-3 bg-black text-white rounded-full text-sm tracking-wide hover:bg-gray-800 transition-colors">
+            Kontakt aufnehmen
           </Link>
         </motion.div>
       </div>

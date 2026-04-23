@@ -23,8 +23,8 @@ export function Home() {
 
   const categories = [
     {
-      path: "/photography",
-      name: "photography",
+      path: "/fotografie",
+      name: "fotografie",
       color: "#f59e0b",
       image: orangeBeanie,
     },

@@ -2,7 +2,7 @@ import { motion } from "motion/react";
 
 export function About() {
   const skills = [
-    "Photography",
+    "Fotografie",
     "Web Development",
     "UI/UX Design",
     "Brand Identity",
@@ -54,7 +54,7 @@ export function About() {
               <p>
                 I'm a creative professional with a passion for exploring the
                 intersection of art, technology, and design. My journey began
-                with photography, capturing moments and telling stories through
+                with fotografie, capturing moments and telling stories through
                 the lens. Over time, I've expanded my skillset to include web
                 development and design, allowing me to create comprehensive
                 digital experiences.
@@ -63,7 +63,7 @@ export function About() {
                 My work is driven by curiosity and a desire to push creative
                 boundaries. Whether I'm developing a web application, designing
                 a brand identity, or capturing a perfect moment through
-                photography, I approach each project with the same level of
+                fotografie, I approach each project with the same level of
                 dedication and attention to detail.
               </p>
               <p>
@@ -111,7 +111,7 @@ export function About() {
                 </h3>
                 <p className="text-gray-600 leading-relaxed text-sm sm:text-base">
                   Working with clients across various industries to deliver
-                  high-quality photography, web development, and design
+                  high-quality fotografie, web development, and design
                   solutions.
                 </p>
               </motion.div>
@@ -143,8 +143,8 @@ export function About() {
                   Professional Photographer
                 </h3>
                 <p className="text-gray-600 leading-relaxed text-sm sm:text-base">
-                  Specialized in portrait and landscape photography, working
-                  with editorial and commercial clients.
+                  Specialized in portrait and landscape fotografie, working with
+                  editorial and commercial clients.
                 </p>
               </motion.div>
             </div>

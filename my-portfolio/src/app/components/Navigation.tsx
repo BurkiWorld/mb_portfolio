@@ -9,7 +9,7 @@ import redBeanie from "../../imports/3d_Cartoon_MB_redBeanie.png";
 import greenBeanie from "../../imports/3d_Cartoon_MB_Beanieonly_green.png";
 
 export const categories = {
-  photography: { name: "Photography", color: "#f59e0b" },
+  fotografie: { name: "Fotografie", color: "#f59e0b" },
   webdev: { name: "Web Dev", color: "#3b82f6" },
   design: { name: "Design", color: "#891814" },
   other: { name: "Other", color: "#10b981" },
@@ -64,7 +64,7 @@ export function Navigation({
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-8">
             <NavLink
-              to="/photography"
+              to="/fotografie"
               onMouseEnter={() =>
                 setOverlayImage && setOverlayImage(orangeBeanie)
               }
@@ -74,7 +74,7 @@ export function Navigation({
                   isActive ? "opacity-100" : "opacity-40"
                 }`
               }>
-              Photography
+              Fotografie
             </NavLink>
             <NavLink
               to="/webdev"
@@ -111,7 +111,7 @@ export function Navigation({
                   isActive ? "opacity-100" : "opacity-40"
                 }`
               }>
-              Other
+              Andere
             </NavLink>
             <span className="w-px h-6 bg-gray-200" />
             <NavLink
@@ -121,7 +121,7 @@ export function Navigation({
                   isActive ? "opacity-100" : "opacity-40"
                 }`
               }>
-              About
+              Über mich
             </NavLink>
             <NavLink
               to="/contact"
@@ -130,7 +130,7 @@ export function Navigation({
                   isActive ? "opacity-100" : "opacity-40"
                 }`
               }>
-              Contact
+              Kontakt
             </NavLink>
           </div>
 
@@ -159,14 +159,14 @@ export function Navigation({
             className="md:hidden border-t border-gray-100 bg-white">
             <div className="px-4 py-6 space-y-4">
               <NavLink
-                to="/photography"
+                to="/fotografie"
                 onClick={closeMenu}
                 className={({ isActive }) =>
                   `block py-2 text-base tracking-wide transition-all ${
                     isActive ? "opacity-100" : "opacity-60"
                   }`
                 }>
-                Photography
+                Fotografie
               </NavLink>
               <NavLink
                 to="/webdev"
@@ -196,7 +196,7 @@ export function Navigation({
                     isActive ? "opacity-100" : "opacity-60"
                   }`
                 }>
-                Other
+                Andere
               </NavLink>
               <div className="h-px bg-gray-200 my-2" />
               <NavLink
@@ -207,7 +207,7 @@ export function Navigation({
                     isActive ? "opacity-100" : "opacity-60"
                   }`
                 }>
-                About
+                Über mich
               </NavLink>
               <NavLink
                 to="/contact"
@@ -217,7 +217,7 @@ export function Navigation({
                     isActive ? "opacity-100" : "opacity-60"
                   }`
                 }>
-                Contact
+                Kontakt
               </NavLink>
             </div>
           </motion.div>
