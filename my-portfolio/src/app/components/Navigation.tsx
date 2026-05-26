@@ -157,7 +157,7 @@ export function Navigation({
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.3 }}
             className="md:hidden border-t border-gray-100 bg-white">
-            <div className="px-4 py-6 space-y-4">
+            <div className="px-4 py-6 space-y-4 text-center">
               <NavLink
                 to="/fotografie"
                 onClick={closeMenu}

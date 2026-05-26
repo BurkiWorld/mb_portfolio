@@ -505,7 +505,7 @@ function PortfolioLayout({ project, categoryData, category, navigate }: any) {
           <img
             src={project.imageUrl}
             alt={project.title}
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover object-[90%]"
           />
         </motion.div>
 
@@ -516,7 +516,7 @@ function PortfolioLayout({ project, categoryData, category, navigate }: any) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4, duration: 0.6 }}>
             <div className="space-y-4">
-              <h2 className="text-2xl tracking-tight">Project Overview</h2>
+              <h2 className="text-2xl tracking-tight">Projekt Übersicht</h2>
               <p className="text-gray-600 leading-relaxed">
                 {project.fullDescription?.overview || project.description}
               </p>
@@ -524,7 +524,7 @@ function PortfolioLayout({ project, categoryData, category, navigate }: any) {
 
             {project.fullDescription?.challenge && (
               <div className="space-y-4">
-                <h2 className="text-2xl tracking-tight">The Challenge</h2>
+                <h2 className="text-2xl tracking-tight">Die Herausforderung</h2>
                 <p className="text-gray-600 leading-relaxed">
                   {project.fullDescription.challenge}
                 </p>
@@ -533,7 +533,7 @@ function PortfolioLayout({ project, categoryData, category, navigate }: any) {
 
             {project.fullDescription?.solution && (
               <div className="space-y-4">
-                <h2 className="text-2xl tracking-tight">The Solution</h2>
+                <h2 className="text-2xl tracking-tight">Die Lösung</h2>
                 <p className="text-gray-600 leading-relaxed">
                   {project.fullDescription.solution}
                 </p>
@@ -542,7 +542,7 @@ function PortfolioLayout({ project, categoryData, category, navigate }: any) {
 
             {project.fullDescription?.results && (
               <div className="space-y-4">
-                <h2 className="text-2xl tracking-tight">Results</h2>
+                <h2 className="text-2xl tracking-tight">Die Ergebnisse</h2>
                 <p className="text-gray-600 leading-relaxed">
                   {project.fullDescription.results}
                 </p>
@@ -551,7 +551,7 @@ function PortfolioLayout({ project, categoryData, category, navigate }: any) {
 
             {project.videos && project.videos.length > 0 && (
               <div className="space-y-6">
-                <h2 className="text-2xl tracking-tight">Project Videos</h2>
+                <h2 className="text-2xl tracking-tight">Projekt Videos</h2>
                 <div className="space-y-4">
                   {project.videos.map((video: any, index: number) => (
                     <div key={index} className="space-y-2">
@@ -573,13 +573,13 @@ function PortfolioLayout({ project, categoryData, category, navigate }: any) {
             {project.additionalImages &&
               project.additionalImages.length > 0 && (
                 <div className="space-y-6">
-                  <h2 className="text-2xl tracking-tight">Project Gallery</h2>
-                  <div className="grid grid-cols-1 gap-6">
+                  <h2 className="text-2xl tracking-tight">Projekt Galerie</h2>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     {project.additionalImages.map(
                       (image: string, index: number) => (
                         <motion.div
                           key={index}
-                          className="relative overflow-hidden rounded-xl bg-gray-50 aspect-video"
+                          className="relative overflow-hidden rounded-xl bg-gray-50 aspect-[1/1] max-w-lg mx-auto"
                           initial={{ opacity: 0, y: 20 }}
                           animate={{ opacity: 1, y: 0 }}
                           transition={{
@@ -621,7 +621,7 @@ function PortfolioLayout({ project, categoryData, category, navigate }: any) {
 
             {project.role && (
               <div className="space-y-4">
-                <h3 className="text-lg tracking-tight">My Role</h3>
+                <h3 className="text-lg tracking-tight">Meine Rolle</h3>
                 <p className="text-gray-600 text-sm leading-relaxed">
                   {project.role}
                 </p>
@@ -630,7 +630,7 @@ function PortfolioLayout({ project, categoryData, category, navigate }: any) {
 
             {project.collaborators && project.collaborators.length > 0 && (
               <div className="space-y-4">
-                <h3 className="text-lg tracking-tight">Collaborators</h3>
+                <h3 className="text-lg tracking-tight">Beitragende</h3>
                 <div className="space-y-2">
                   {project.collaborators.map(
                     (collaborator: any, idx: number) => (
@@ -656,17 +656,40 @@ function PortfolioLayout({ project, categoryData, category, navigate }: any) {
 
             {project.client && (
               <div className="space-y-4">
-                <h3 className="text-lg tracking-tight">Client</h3>
+                <h3 className="text-lg tracking-tight">Kunde</h3>
                 <p className="text-gray-600 text-sm">{project.client}</p>
               </div>
             )}
 
             {project.duration && (
               <div className="space-y-4">
-                <h3 className="text-lg tracking-tight">Duration</h3>
+                <h3 className="text-lg tracking-tight">Dauer</h3>
                 <p className="text-gray-600 text-sm">{project.duration}</p>
               </div>
             )}
+
+            {project.links &&
+              Array.isArray(project.links) &&
+              project.links.length > 0 && (
+                <div className="space-y-4">
+                  <h3 className="text-lg tracking-tight">Links</h3>
+                  <ul className="space-y-1">
+                    {project.links.map(
+                      (link: { url: string; label: string }, idx: number) => (
+                        <li key={idx}>
+                          <a
+                            href={link.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-3 py-1 bg-gray-50 rounded-full text-sm border border-gray-200">
+                            {link.label || link.url}
+                          </a>
+                        </li>
+                      ),
+                    )}
+                  </ul>
+                </div>
+              )}
           </motion.div>
         </div>
 

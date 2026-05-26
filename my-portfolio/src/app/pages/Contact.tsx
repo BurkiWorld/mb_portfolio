@@ -34,11 +34,11 @@ export function Contact() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}>
           <h1 className="text-3xl sm:text-4xl md:text-5xl tracking-tighter">
-            Get in Touch
+            Trete mit mir in Kontakt
           </h1>
           <p className="text-base sm:text-xl text-gray-500 leading-relaxed max-w-2xl mx-auto px-4">
-            Have a project in mind or just want to chat? I'd love to hear from
-            you.
+            Haben Sie ein Projekt im Sinn oder möchten Sie einfach nur chatten?
+            Ich würde gerne von Ihnen hören.
           </p>
         </motion.div>
 
@@ -51,7 +51,7 @@ export function Contact() {
             transition={{ delay: 0.2, duration: 0.6 }}>
             <div>
               <h2 className="text-xl sm:text-2xl tracking-tight mb-4 sm:mb-6">
-                Contact Information
+                Kontakt Informationen
               </h2>
               <div className="space-y-4 sm:space-y-6">
                 <motion.div
@@ -66,9 +66,11 @@ export function Contact() {
                     <div className="text-xs sm:text-sm text-gray-500 mb-1">
                       Email
                     </div>
-                    <div className="text-sm sm:text-base text-gray-900">
-                      hello@portfolio.com
-                    </div>
+                    <a
+                      href="mailto:marcoburkhardt06@gmail.com"
+                      className="text-sm sm:text-base text-gray-900 hover:opacity-60 transition-colors">
+                      marcoburkhardt06@gmail.com
+                    </a>
                   </div>
                 </motion.div>
 
@@ -82,11 +84,13 @@ export function Contact() {
                   </div>
                   <div>
                     <div className="text-xs sm:text-sm text-gray-500 mb-1">
-                      Phone
+                      Telefon
                     </div>
-                    <div className="text-sm sm:text-base text-gray-900">
-                      +1 (555) 123-4567
-                    </div>
+                    <a
+                      href="tel:+41798514383"
+                      className="text-sm sm:text-base text-gray-900 hover:opacity-60 transition-colors">
+                      +41 79 851 43 83
+                    </a>
                   </div>
                 </motion.div>
 
@@ -100,10 +104,10 @@ export function Contact() {
                   </div>
                   <div>
                     <div className="text-xs sm:text-sm text-gray-500 mb-1">
-                      Location
+                      Ort
                     </div>
                     <div className="text-sm sm:text-base text-gray-900">
-                      San Francisco, CA
+                      Emmen, Luzern, Schweiz
                     </div>
                   </div>
                 </motion.div>
@@ -116,28 +120,28 @@ export function Contact() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.6, duration: 0.6 }}>
               <h3 className="text-base sm:text-lg tracking-tight mb-3 sm:mb-4">
-                Follow Me
+                Folgen Sie mir
               </h3>
               <div className="flex gap-3 sm:gap-4">
-                {["LinkedIn", "Twitter", "Instagram", "GitHub"].map(
-                  (social, index) => (
-                    <motion.a
-                      key={social}
-                      href="#"
-                      className="w-10 h-10 rounded-full border border-gray-200 flex items-center justify-center hover:border-gray-400 transition-colors text-xs sm:text-sm"
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ delay: 0.7 + index * 0.05, duration: 0.3 }}
-                      whileHover={{ scale: 1.1 }}>
-                      {social[0]}
-                    </motion.a>
-                  ),
-                )}
+                {socials.map((social, index) => (
+                  <motion.a
+                    key={social.name}
+                    href={social.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-10 h-10 rounded-full border border-gray-200 flex items-center justify-center hover:border-gray-400 transition-colors text-xs sm:text-sm"
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: 0.7 + index * 0.05, duration: 0.3 }}
+                    whileHover={{ scale: 1.1 }}>
+                    {social.name[0]}
+                  </motion.a>
+                ))}
               </div>
             </motion.div>
           </motion.div>
 
-          {/* Contact Form */}
+          {/* Contact Form
           <motion.div
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
@@ -224,9 +228,17 @@ export function Contact() {
                 <Send className="w-4 h-4" />
               </motion.button>
             </form>
-          </motion.div>
+          </motion.div> */}
         </div>
       </div>
     </div>
   );
 }
+
+const socials = [
+  {
+    name: "LinkedIn",
+    url: "https://linkedin.com/in/marco-burkhardt-58678a236",
+  },
+  { name: "GitHub", url: "https://github.com/BurkiWorld" },
+];

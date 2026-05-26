@@ -28,8 +28,8 @@ export function Design() {
             Design
           </h1>
           <p className="text-base sm:text-xl text-gray-500 max-w-2xl leading-relaxed">
-            Visual design work spanning branding, UI/UX, and creative
-            exploration.
+            Visuelle Designarbeit, die Branding, UI/UX und kreative Erkundung
+            umfasst.
           </p>
         </motion.div>
 

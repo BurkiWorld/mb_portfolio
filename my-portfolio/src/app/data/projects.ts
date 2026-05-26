@@ -17,7 +17,7 @@ export interface Project {
     results?: string;
   };
   additionalImages?: string[];
-  videos?: { url: string; title: string }[];
+  videos?: { url: string; title: string; type: string }[];
   collaborators?: Array<string | { name: string; url: string }>;
 }
 
@@ -107,25 +107,25 @@ export const projectsData: Record<string, CategoryData> = {
         ],
       },
       {
-        id: 'architectural-studies',
-        title: 'Architectural Studies',
-        description: 'Modern architecture through a minimal lens.',
-        imageUrl: 'https://images.unsplash.com/photo-1665043548178-8e606eca11eb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBhcmNoaXRlY3R1cmUlMjBtaW5pbWFsfGVufDF8fHx8MTc3NTE2NTMzNXww&ixlib=rb-4.1.0&q=80&w=1080',
-        date: 'October 2025',
-        category: 'Architectural Fotografie',
-        tools: ['Phase One', 'Tilt-Shift Lenses', 'Capture One'],
-        role: 'Architectural Photographer',
-        client: 'Architecture Firms',
-        duration: '9 months',
+        id: 'tierfotografie',
+        title: 'Tierfotografie',
+        description: 'Tieren in ihrer natürlichen Umgebung von Sri Lanka.',
+        imageUrl: '',
+        date: 'Juli 2024',
+        category: 'Tierfotografie',
+        tools: ["Nikon D5500", "Nikkor 300mm f/4.5", "Lightroom"],
+        role: 'Fotograf',
+        client: 'Ferienreise',
+        duration: '3 Wochen',
         fullDescription: {
-          overview: 'A minimalist approach to architectural fotografie, focusing on form, light, and geometric composition. This series explores how modern buildings interact with their environment and create visual poetry.',
-          challenge: 'Architectural fotografie requires perfect lighting and often means working around building schedules and weather conditions. Capturing the essence of a structure while maintaining artistic vision is always a balance.',
-          solution: 'Careful planning and multiple site visits at different times of day ensured optimal lighting. Using tilt-shift lenses allowed for precise control over perspective and focus.',
-          results: 'The work has been featured in architectural publications and used by architecture firms for their portfolios and marketing materials.',
+          overview: '',
+          challenge: '',
+          solution: '',
+          results: '',
         },
         additionalImages: [
-          'https://images.unsplash.com/photo-1511818966892-d7d671e672a2?w=1080',
-          'https://images.unsplash.com/photo-1487958449943-2429e8be8625?w=1080',
+          '',
+          '',
         ],
       },
     ],
@@ -163,7 +163,8 @@ export const projectsData: Record<string, CategoryData> = {
         videos: [
           {
             url: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
-            title: 'Platform Demo & Walkthrough'
+            title: 'Platform Demo & Walkthrough',
+            type: 'normal'
           }
         ],
       },
@@ -243,97 +244,82 @@ export const projectsData: Record<string, CategoryData> = {
     color: '#891814',
     projects: [
       {
-        id: 'brand-identity',
-        title: 'Brand Identity System',
-        description: 'Complete brand identity with logo, colors, and visual guidelines.',
-        imageUrl: 'https://images.unsplash.com/photo-1633533451997-8b6079082e3d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxicmFuZCUyMGlkZW50aXR5JTIwZGVzaWdufGVufDF8fHx8MTc3NTEyMjE3NHww&ixlib=rb-4.1.0&q=80&w=1080',
-        date: 'January 2026',
+        id: 'mb-draft',
+        title: 'MB Draft',
+        description: 'Erste erfahrung mit erstellung von Grafischen Elementen.',
+        imageUrl: '/images/mbDraft/Sonnenuntergang MB Draft_v3.png',
+        date: '2020 - 2021',
         category: 'Brand Design',
-        tools: ['Figma', 'Illustrator', 'After Effects'],
+        tools: ['Gimp2.0', 'PowerPoint', 'Cinema 4D'],
         role: 'Brand Designer',
-        client: 'Tech Startup',
-        duration: '3 months',
+        client: 'Eigenes Projekt',
+        duration: '1 Jahr',
+        links: [{ 'url': 'https://mbdraft.myspreadshop.ch/', 'label': 'MB Draft Shop' }],
         collaborators: [
-          { name: 'Anna Schmidt', url: 'https://example.com/anna' },
-          { name: 'Max Müller', url: 'https://example.com/max' }
         ],
         fullDescription: {
-          overview: 'A comprehensive brand identity system created for a technology startup, including logo design, color palette, typography system, and complete brand guidelines. The identity needed to feel modern, trustworthy, and innovative.',
-          challenge: 'Creating a distinctive brand identity in the crowded tech space while ensuring it would work across digital and physical applications. The brand needed to appeal to both B2B and B2C audiences.',
-          solution: 'Conducted extensive market research and competitor analysis. Developed multiple concepts and refined based on stakeholder feedback. Created a flexible design system that maintains consistency across all touchpoints.',
-          results: 'The new brand identity successfully launched across all company channels. Brand recognition increased by 60% in post-launch surveys, and the client received positive feedback from investors and customers.',
+          overview: 'Bereits als ich klein war habe ich mit Farben und Leinwand gemahlt. Mit dem Technischen Know-How auf dem Computer und der Freien Zeit der Corona Pandemie, wollte ich eigene Textilien kreieren. Und so bekann ich mit Fonts und Formen auf Gimp2.0 und Powerpoint zu experimentieren. Es entstanden viele bunte und abstrakte Designs, die ich auf T-Shirts, Hoodies drucken liess. Es war eine spannende Reise in die Welt des Grafikdesigns und der Textilproduktion, die meine Kreativität beflügelte und mir wertvolle Einblicke in den Designprozess gab. Die Textilien lies ich auf Spreadshirt drucken, wo ich auch einen eigenen Shop eröffnete, um meine Designs zu verkaufen.',
+          challenge: 'Die größte Herausforderung bestand darin, mit begrenzten Ressourcen und ohne formale Design-Ausbildung eine kohärente und ansprechende visuelle Identität zu schaffen. Es waren viele Iterationen und Fehlversuche nötig, bis ich ein Design fand, das wirklich zu mir und meiner Vision passte. Zudem war die technische Umsetzung mit GIMP und PowerPoint anspruchsvoll, da diese Tools nicht speziell für professionelles Grafikdesign ausgelegt sind. Hinzu kam die notwendige Optimierung für den Textildruck, um sicherzustellen, dass Farben und Details präzise auf den Stoff übertragen werden.',
+          solution: 'Ich begann Fotografien in Shilouetten umzuwandeln und mit diesem weiter experimentierte. Um möglichst scharfe Bilder zu erhalten wurden die Bilder im GIMP mit sehr hohen Auflösung erstellt.',
+          results: 'Aus ein, zwei Logos und zwei, drei Textilbestellungen wurde nach und nach eine Marke aufgebaut. Es entstanden eine Instagram-Seite, ein Spreadshirt-Shop sowie eine kleine, aber feine Community von Menschen, die meine Designs tragen und unterstützen. Es war eine unglaublich bereichernde Erfahrung, die mir nicht nur gestalterische Fähigkeiten vermittelt hat, sondern mir auch gezeigt hat, wie man mit Leidenschaft und Durchhaltevermögen eine kreative Vision zum Leben erweckt. Dies hat meine Liebe zum Design vertieft und mich dazu inspiriert, weiterhin neue kreative Projekte zu verfolgen. Zudem habe ich die Welt der 3D-Grafik mit Cinema 4D erkundet, um mein Marketing weiterzuentwickeln und zu verfeinern. Es war eine spannende Reise, die meine kreativen Fähigkeiten erweitert und mir wertvolle Einblicke in die Welt des Grafikdesigns gegeben hat.',
         },
         additionalImages: [
-          'https://images.unsplash.com/photo-1561070791-2526d30994b5?w=1080',
-          'https://images.unsplash.com/photo-1572044162444-ad60f128bdea?w=1080',
+          '/images/mbDraft/60F07AAC-B0CD-4B66-B86C-35413CD60F07.jpg',
+          '/images/mbDraft/A9EEA94E-113A-4420-9A76-B111175BA1EB.jpg',
+          '/images/mbDraft/Enlight56.jpg',
+          '/images/mbDraft/Enlight57.jpg',
+          '/images/mbDraft/Enlight59.jpg',
+        ],
+        videos: [
+          {
+            url: "../images/mbDraft/MB_Light_Balls_ton_kurz_1080x1920_v.2.mp4",
+            title: 'MB Draft Werbevideo',
+            type: 'short'
+          }
         ],
       },
       {
-        id: 'geometric-patterns',
-        title: 'Geometric Patterns',
-        description: 'Abstract geometric designs exploring form and composition.',
-        imageUrl: 'https://images.unsplash.com/photo-1595411425732-e69c1abe2763?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxnZW9tZXRyaWMlMjBkZXNpZ24lMjBwYXR0ZXJufGVufDF8fHx8MTc3NTIyODYyOXww&ixlib=rb-4.1.0&q=80&w=1080',
-        date: 'October 2025',
-        category: 'Abstract Design',
-        tools: ['Illustrator', 'Processing', 'Blender'],
+        id: 'easy-optik',
+        title: 'Easy Optik',
+        description: 'Für die damalige Firma Easy Optik, durfte ich den Content für die Social Media Kanäle erstellen.',
+        imageUrl: '/images/easyOptik/DSC_0221.JPG',
+        date: '2021',
+        category: 'Werbung & Produktfotografie',
+        tools: ['Illustrator', 'Photoshop', 'After Effects', 'Premiere Pro'],
         role: 'Visual Designer',
-        client: 'Personal Project',
-        duration: '2 months',
+        client: 'Easy Optik by Megaoptik AG',
+        duration: '1 Jahr',
         fullDescription: {
-          overview: 'An exploration of geometric forms and patterns, creating abstract compositions that balance complexity with simplicity. This project experiments with symmetry, color theory, and mathematical precision.',
-          challenge: 'Creating visually interesting patterns that maintain mathematical precision while feeling organic and aesthetically pleasing. Finding the right balance between order and chaos.',
-          solution: 'Used a combination of traditional design tools and generative design techniques. Wrote custom scripts in Processing to generate base patterns, then refined them manually in Illustrator.',
-          results: 'The patterns have been licensed for use in various commercial applications including textiles, packaging, and digital backgrounds. Several pieces were exhibited in a local design showcase.',
+          overview: 'Als meine Schwester die Möglichkeit bekam, die neu eröffnete Filiale von easyOptik zu leiten, und ich durch die Corona-Pandemie viel Zeit hatte, bot es sich an, dass ich den Content für die Social-Media-Kanäle des Unternehmens erstellen konnte. Dabei entstanden Produktfotos, Werbevideos und Social-Media-Posts. Es war eine spannende Erfahrung, die mir nicht nur gestalterische Fähigkeiten vermittelt, sondern mir auch die Welt der Produktinszenierung nähergebracht hat.Gleichzeitig bot sich mir die Möglichkeit, meine Kreativität in einem kommerziellen Kontext einzusetzen und wertvolle Einblicke in die Welt des Werbedesigns zu gewinnen.',
+          challenge: 'Die größte Herausforderung bestand darin, dass der Style Guide bereits schon da war. Also musste ich mit den bestehenden Farben, Fonts und Grafiken arbeiten. Es war eine spannende Herausforderung, die es erforderte, kreative Lösungen zu finden, um ansprechenden Content zu erstellen, der dennoch den bestehenden Style Guide respektiert. Auch die Produktfotografie war eine neue Erfahrung für mich, da es wichtig war, die Brillen so zu inszenieren, dass sie attraktiv und verkaufsfördernd wirken. Ich bedauere, dass ich keine Bilder von den Produkten gemachte habe, bei denen Models diese Brillen tragen, da dies sicherlich eine noch ansprechendere Präsentation ermöglicht hätte.',
+          solution: 'Für gelungene Animierte Posts habe ich After Effects und Premiere Pro verwendet, um die statischen Designs zum Leben zu erwecken. Es war eine spannende Reise, die meine kreativen Fähigkeiten erweitert und mir wertvolle Einblicke in die Welt des Werbedesigns gegeben hat.',
+          results: 'Ich bin mit meinem ersten Bezahlten Werbeprojekt sehr zufrieden. Es war eine unglaublich bereichernde Erfahrung, die mir nicht nur neue Tools und Techniken vermittelt hat, sondern mir auch gezeigt hat, dass man mit Kreativität in der Werbewelt wirklich etwas bewirken kann.',
         },
         additionalImages: [
-          'https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=1080',
-          'https://images.unsplash.com/photo-1558591710-4b4a1ae0f04d?w=1080',
+          '/images/easyOptik/DSC_0232.jpg',
+          '/images/easyOptik/DSC_0439.jpg',
         ],
-      },
-      {
-        id: 'ui-ux-design',
-        title: 'UI/UX Design',
-        description: 'User interface designs focused on usability and visual appeal.',
-        imageUrl: 'https://images.unsplash.com/photo-1605108222700-0d605d9ebafe?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtb2JpbGUlMjBhcHAlMjBpbnRlcmZhY2V8ZW58MXx8fHwxNzc1MjEwMDA1fDA&ixlib=rb-4.1.0&q=80&w=1080',
-        date: 'August 2025',
-        category: 'UI/UX Design',
-        tools: ['Figma', 'Sketch', 'Principle', 'Maze'],
-        role: 'UI/UX Designer',
-        client: 'Financial Services',
-        duration: '4 months',
-        fullDescription: {
-          overview: 'Complete UI/UX redesign of a financial services application, focusing on simplifying complex workflows and improving accessibility. The design needed to make financial management feel approachable and intuitive.',
-          challenge: 'Financial applications often feel overwhelming with dense information and complex interactions. The challenge was to simplify without losing functionality, and ensure the design was accessible to users of all technical abilities.',
-          solution: 'Conducted user research including interviews and usability testing. Created user personas and journey maps. Designed a clean, component-based interface with clear information hierarchy and progressive disclosure.',
-          results: 'Post-launch metrics showed a 45% reduction in support tickets and a 35% increase in user engagement. User satisfaction scores improved from 6.2 to 8.7 out of 10.',
-        },
-        additionalImages: [
-          'https://images.unsplash.com/photo-1559028012-481c04fa702d?w=1080',
-          'https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=1080',
+        videos: [
+          {
+            url: "/images/easyOptik/EasyOptik_Laden_v3_1080p25f.mp4",
+            title: 'Filialvideo Easy Optik',
+            type: 'normal'
+          },
+          {
+            url: "/images/easyOptik/EasyOptik_Aktion_1080x1920_Finale_nurWeb.mp4",
+            title: 'Aktionsvideo Easy Optik',
+            type: 'short'
+          },
+          {
+            url: "/images/easyOptik/EasyOptik_50P_1080x1920_Finale.mp4",
+            title: '50% Easy Optik',
+            type: 'short'
+          }
+
         ],
+
       },
-      {
-        id: 'creative-toolkit',
-        title: 'Creative Toolkit',
-        description: 'Design system and component library for rapid prototyping.',
-        imageUrl: 'https://images.unsplash.com/photo-1709803312782-0c3b175875ed?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxjcmVhdGl2ZSUyMHdvcmtzcGFjZSUyMHRvb2xzfGVufDF8fHx8MTc3NTIyODYyOXww&ixlib=rb-4.1.0&q=80&w=1080',
-        date: 'May 2025',
-        category: 'Design Systems',
-        tools: ['Figma', 'Storybook', 'React', 'Tailwind CSS'],
-        role: 'Design System Lead',
-        client: 'Design Agency',
-        duration: '6 months',
-        fullDescription: {
-          overview: 'A comprehensive design system and component library built to standardize design across multiple products and teams. Includes UI components, design tokens, patterns, and extensive documentation.',
-          challenge: 'Creating a system flexible enough to accommodate different product needs while maintaining consistency. Ensuring adoption across multiple teams with varying levels of design system experience.',
-          solution: 'Built the system collaboratively with input from designers and developers. Created extensive documentation and live examples. Implemented automated testing and version control for components.',
-          results: 'Design and development time decreased by 40% for projects using the system. Consistency across products improved significantly, and the system has been adopted by 8 different product teams.',
-        },
-        additionalImages: [
-          'https://images.unsplash.com/photo-1561070791-36c11767b26a?w=1080',
-          'https://images.unsplash.com/photo-1600267185393-e158a98703de?w=1080',
-        ],
-      },
+
     ],
   },
   other: {

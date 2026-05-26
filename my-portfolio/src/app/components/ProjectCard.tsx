@@ -1,5 +1,5 @@
-import { motion } from 'motion/react';
-import { Link } from 'react-router';
+import { motion } from "motion/react";
+import { Link } from "react-router";
 
 interface ProjectCardProps {
   title: string;
@@ -11,15 +11,22 @@ interface ProjectCardProps {
   category: string;
 }
 
-export function ProjectCard({ title, description, imageUrl, color, index, projectId, category }: ProjectCardProps) {
+export function ProjectCard({
+  title,
+  description,
+  imageUrl,
+  color,
+  index,
+  projectId,
+  category,
+}: ProjectCardProps) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 40 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.1, duration: 0.5 }}
       whileHover={{ y: -8 }}
-      className="group"
-    >
+      className="group">
       <Link to={`/${category}/${projectId}`} className="block">
         <div className="relative overflow-hidden rounded-2xl bg-gray-50 aspect-[4/3]">
           <img

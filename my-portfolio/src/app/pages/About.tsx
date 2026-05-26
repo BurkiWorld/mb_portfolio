@@ -7,9 +7,19 @@ export function About() {
     "UI/UX Design",
     "Brand Identity",
     "React & TypeScript",
-    "Creative Direction",
-    "Full-Stack Development",
-    "Digital Marketing",
+    "MS Office Suite",
+    "Adobe Suite",
+    "Jira & Confluence",
+    "Blender, Cinema 4D",
+    "3D Printing",
+    "Arduino & Raspberry Pi",
+    "Projektmanagement",
+    "Teamführung",
+    "Kreatives Storytelling",
+    "TouchDesigner",
+    "Barco Event Master",
+    "QLab",
+    "Figma",
   ];
 
   return (
@@ -33,11 +43,11 @@ export function About() {
             />
           </motion.div>
           <h1 className="text-3xl sm:text-4xl md:text-5xl tracking-tighter">
-            About Me
+            Marco
           </h1>
           <p className="text-base sm:text-xl text-gray-500 leading-relaxed max-w-2xl mx-auto px-4">
-            A multidisciplinary creative professional passionate about bringing
-            ideas to life through various mediums.
+            Ein multidisziplinärer Kreativprofi, dessen Leidenschaft es ist,
+            Ideen durch verschiedene Medien zum Leben zu erwecken.
           </p>
         </motion.div>
 
@@ -49,28 +59,68 @@ export function About() {
           transition={{ delay: 0.4, duration: 0.6 }}>
           {/* Bio Section */}
           <div className="space-y-4 sm:space-y-6">
-            <h2 className="text-xl sm:text-2xl tracking-tight">My Story</h2>
+            <h2 className="text-xl sm:text-2xl tracking-tight">
+              Meine Geschichte
+            </h2>
             <div className="space-y-4 text-gray-600 leading-relaxed text-sm sm:text-base">
               <p>
-                I'm a creative professional with a passion for exploring the
-                intersection of art, technology, and design. My journey began
-                with fotografie, capturing moments and telling stories through
-                the lens. Over time, I've expanded my skillset to include web
-                development and design, allowing me to create comprehensive
-                digital experiences.
+                Ich bin ein kreativer Gestalter an der Schnittstelle von
+                Technologie, Design und emotionalem Storytelling. Schon früh
+                faszinierte mich die technische Seite der Medien – die Frage,
+                wie visuelle Inhalte auf Displays zum Leben erweckt werden. Doch
+                noch mehr reizt mich die kreative Absicht dahinter: Wie können
+                wir Technologie gezielt einsetzen, um beim Publikum eine echte
+                emotionale Resonanz zu erzeugen?
               </p>
               <p>
-                My work is driven by curiosity and a desire to push creative
-                boundaries. Whether I'm developing a web application, designing
-                a brand identity, or capturing a perfect moment through
-                fotografie, I approach each project with the same level of
-                dedication and attention to detail.
+                Ergänzt wurde dieser kreative Blick durch eine fundierte
+                technische Ausbildung zum Multimediaelektroniker EFZ, die mein
+                Verständnis für komplexe Audio-, Video- und Netzwerktechnik
+                legte. In der Veranstaltungsbranche, insbesondere bei der Arbeit
+                für das KKL Luzern Management AG, habe ich gelernt, wie man
+                durch den gezielten Einsatz von Licht, Bild und Ton Inhalte
+                lebendig werden lässt. Diese Erfahrung – gepaart mit meiner
+                Faszination für immersive Erlebnisse und Lichterfestivals –
+                weckte in mir den Wunsch, nicht nur Technik zu bedienen, sondern
+                selbst kreative Inhalte und innovative digitale Konzepte zu
+                entwickeln.
               </p>
               <p>
-                I believe in the power of collaboration and continuously
-                learning new skills. Each project is an opportunity to grow,
-                experiment, and create something meaningful that resonates with
-                people.
+                Durch mein Studium im Bereich Digital Ideation an der HSLU habe
+                ich mein technisches Fundament mit meiner Vision von Design und
+                Medien verschmolzen. Heute begeistert mich besonders der
+                interdisziplinäre Prozess: die gemeinsame Entwicklung von Ideen
+                im Team, das Experimentieren mit Prototypen und die technische
+                Umsetzung, um Erlebnisse zu schaffen, die Menschen emotional
+                bewegen.
+              </p>
+              <p>
+                Mein Arbeitsansatz ist geprägt von Neugier, einer ausgeprägten
+                Detailorientierung und dem ständigen Streben, technische Grenzen
+                durch kreatives Denken zu erweitern. Ob Webentwicklung, Brand
+                Identity, Fotografie oder interaktive Medien – ich liebe es,
+                Projekte mit Hingabe zu realisieren und so eindrucksvolle
+                digitale Erlebnisse zu erschaffen.
+              </p>
+              <p>
+                Wenn ich nicht gerade an einem neuen Projekt arbeite, bin ich
+                meistens in Bewegung oder engagiere mich ehrenamtlich. Ich bin
+                ein leidenschaftlicher Sportler – ob beim Mountainbiken, Joggen
+                oder im Mannschaftssport – und bringe meine Begeisterung auch
+                als Sportlagerleiter ein. Zudem schlägt mein Herz für das lokale
+                Brauchtum, etwa bei der Guggenmusik oder beim Geislechlöpfe.
+                Diese Vielseitigkeit spiegelt sich auch in meinem ehrenamtlichen
+                Einsatz in verschiedenen Vereinen wider. Dabei greife ich gerne
+                selbst zum Werkzeug, um Flyer, Plakate oder Textilien zu
+                designen – denn für mich hört kreatives Gestalten nicht bei der
+                digitalen Arbeit auf, sondern ist ein Teil meines gesamten
+                Lebensstils.
+              </p>
+              <p>
+                Ich glaube fest an die Kraft der Zusammenarbeit und daran, dass
+                aus der Verbindung von technischem Know-how und kreativer Vision
+                etwas Einzigartiges entstehen kann. Lassen Sie uns gemeinsam
+                innovative Ideen in die Realität umsetzen.
               </p>
             </div>
           </div>
@@ -78,7 +128,7 @@ export function About() {
           {/* Skills Section */}
           <div className="space-y-4 sm:space-y-6">
             <h2 className="text-xl sm:text-2xl tracking-tight">
-              Skills & Expertise
+              Skills & Erfahrungen
             </h2>
             <div className="flex flex-wrap gap-2 sm:gap-3">
               {skills.map((skill, index) => (
@@ -96,23 +146,47 @@ export function About() {
 
           {/* Experience Section */}
           <div className="space-y-4 sm:space-y-6">
-            <h2 className="text-xl sm:text-2xl tracking-tight">Experience</h2>
+            <h2 className="text-xl sm:text-2xl tracking-tight">Mein Weg</h2>
             <div className="space-y-6 sm:space-y-8">
+              <motion.div
+                className="border-l-2 border-gray-200 pl-4 sm:pl-6 space-y-2"
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 1.0, duration: 0.6 }}>
+                <div className="text-xs sm:text-sm text-gray-500">
+                  2023 - 2026
+                </div>
+                <h3 className="text-base sm:text-lg">
+                  Bachelor of Science Informatik Digital Ideation• Hochschule
+                  Luzern
+                </h3>
+                <p className="text-gray-600 leading-relaxed text-sm sm:text-base">
+                  User Experience Design • Interaktive Medien • Web Development
+                  • Game Development • Kreative Technologien • Projektmanagement
+                  • Interdisziplinäre Teamarbeit • Prototyping und technische
+                  Umsetzung
+                </p>
+              </motion.div>
               <motion.div
                 className="border-l-2 border-gray-200 pl-4 sm:pl-6 space-y-2"
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.8, duration: 0.6 }}>
                 <div className="text-xs sm:text-sm text-gray-500">
-                  2020 - Present
+                  2018 - heute
                 </div>
                 <h3 className="text-base sm:text-lg">
-                  Freelance Creative Professional
+                  Veranstaltungstechniker Multimediaelektronik • KKL Luzern
+                  Management AG
                 </h3>
                 <p className="text-gray-600 leading-relaxed text-sm sm:text-base">
-                  Working with clients across various industries to deliver
-                  high-quality fotografie, web development, and design
-                  solutions.
+                  Aufbau und Betrieb von Eventtechnik (Audio/Video) •
+                  Einrichtung und Bedienung von Projektionssystemen •
+                  Signalmanagement und Systemintegration • Technischer Support
+                  während Veranstalungen • Veranstaltungstechnik (Licht, Audio,
+                  Video) • Umgang mit Projektoren und Bildsystemen •
+                  Belastbarkeit und Arbeiten unter Zeitdruck • Porjekt- und
+                  kundenorientierte Arbeitsweise
                 </p>
               </motion.div>
 
@@ -122,29 +196,48 @@ export function About() {
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.9, duration: 0.6 }}>
                 <div className="text-xs sm:text-sm text-gray-500">
-                  2018 - 2020
+                  2021 - 2022
                 </div>
-                <h3 className="text-base sm:text-lg">Senior Web Developer</h3>
+                <h3 className="text-base sm:text-lg">
+                  Freelancer Öffentlichkeitsarbeit • Easy Optik by Megaoptik AG
+                </h3>
                 <p className="text-gray-600 leading-relaxed text-sm sm:text-base">
-                  Led development projects and mentored junior developers while
-                  creating modern web applications.
+                  Erstellung Werbevideos und Fotos • Verwaltung Soziale Medien
                 </p>
               </motion.div>
-
               <motion.div
                 className="border-l-2 border-gray-200 pl-4 sm:pl-6 space-y-2"
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 1.0, duration: 0.6 }}>
                 <div className="text-xs sm:text-sm text-gray-500">
-                  2015 - 2018
+                  2019 - 2022
                 </div>
                 <h3 className="text-base sm:text-lg">
-                  Professional Photographer
+                  dipl. Techniker HF Elektronik • TEKO Schweizerische Fachschule
                 </h3>
                 <p className="text-gray-600 leading-relaxed text-sm sm:text-base">
-                  Specialized in portrait and landscape fotografie, working with
-                  editorial and commercial clients.
+                  Führung von Mitarbeiter • Projektmanagement • Elektronik und
+                  Elektrotechnik • IT- und Netzwerktechnik
+                </p>
+              </motion.div>
+              <motion.div
+                className="border-l-2 border-gray-200 pl-4 sm:pl-6 space-y-2"
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 1.0, duration: 0.6 }}>
+                <div className="text-xs sm:text-sm text-gray-500">
+                  2013 - 2017
+                </div>
+                <h3 className="text-base sm:text-lg">
+                  Berufslehre Multimediaelektroniker EFZ • Enz Audio Video AG
+                </h3>
+                <p className="text-gray-600 leading-relaxed text-sm sm:text-base">
+                  Installation und Wartung von Multimedia- und Netzwerksystemen
+                  • Kundenberatung und Support • Auf- und Abbau Eventtechnik •
+                  Audio-/Video- und Netzwerktechnik • Grundlagen
+                  Elektronik/Elektrotechnik • IT- und Smart-Home-Systeme •
+                  Selbständige und kundenorientierte Arbeitsweise
                 </p>
               </motion.div>
             </div>
