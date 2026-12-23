@@ -27,4 +27,4 @@ export const router = createBrowserRouter([
       { path: "contact", Component: Contact },
     ],
   },
-]);
+], { basename: "/mb_portfolio" });

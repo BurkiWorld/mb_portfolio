@@ -35,6 +35,13 @@ http://localhost:5173
 
 Die Seite wird im Browser unter dieser Adresse geöffnet.
 
+## Auf GitHub Pages veröffentlichen
+
+Der GitHub-Actions-Workflow baut die App bei jedem Push auf `main` und veröffentlicht
+den Inhalt von `dist`. Nach erfolgreichem Lauf ist die Seite unter
+<https://burkiworld.github.io/mb_portfolio/> erreichbar. Den Status findest du im
+Repository unter **Actions**.
+
 ## Weitere Befehle
 
 ```bash
