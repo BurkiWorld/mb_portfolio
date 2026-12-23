@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link } from "react-router";
 import { ArrowLeft, ExternalLink, Calendar, Tag, Users, X } from "lucide-react";
 import { projectsData } from "../data/projects";
 import { useState, useRef, useEffect } from "react";
+import { publicAssetUrl } from "../publicAssetUrl";
 
 export function ProjectDetail() {
   const { projectId } = useParams();
@@ -108,7 +109,7 @@ function FotografieLayout({ project, categoryData, category, navigate }: any) {
           className="relative h-[65vh] sm:h-[75vh] overflow-hidden">
           <motion.div className="absolute inset-0" style={{ scale: heroScale }}>
             <img
-              src={allImages[0]}
+              src={publicAssetUrl(allImages[0])}
               alt={project.title}
               className="w-full h-full object-cover"
             />
@@ -215,7 +216,7 @@ function FotografieLayout({ project, categoryData, category, navigate }: any) {
                     whileHover={{ scale: 1.02, y: -8 }}
                     onClick={() => openLightbox(index + 1)}>
                     <img
-                      src={image}
+                      src={publicAssetUrl(image)}
                       alt={`${project.title} - Photo ${index + 2}`}
                       className="w-full h-full object-cover transition-all duration-700 group-hover:scale-110"
                       loading="lazy"
@@ -381,7 +382,7 @@ function FotografieLayout({ project, categoryData, category, navigate }: any) {
               transition={{ duration: 0.5, ease: "easeOut" }}
               onClick={(e) => e.stopPropagation()}>
               <img
-                src={allImages[selectedImage]}
+                src={publicAssetUrl(allImages[selectedImage])}
                 alt={`${project.title} - Photo ${selectedImage + 1}`}
                 className="w-full h-[70vh] object-contain rounded-lg"
               />
@@ -503,7 +504,7 @@ function PortfolioLayout({ project, categoryData, category, navigate }: any) {
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.3, duration: 0.6 }}>
           <img
-            src={project.imageUrl}
+            src={publicAssetUrl(project.imageUrl)}
             alt={project.title}
             className="w-full h-full object-cover object-[90%]"
           />
@@ -558,7 +559,7 @@ function PortfolioLayout({ project, categoryData, category, navigate }: any) {
                       <h3 className="text-lg">{video.title}</h3>
                       <div className="relative overflow-hidden rounded-xl bg-gray-50 aspect-video">
                         <iframe
-                          src={video.url}
+                          src={publicAssetUrl(video.url)}
                           title={video.title}
                           className="w-full h-full"
                           allowFullScreen
@@ -587,7 +588,7 @@ function PortfolioLayout({ project, categoryData, category, navigate }: any) {
                             duration: 0.5,
                           }}>
                           <img
-                            src={image}
+                            src={publicAssetUrl(image)}
                             alt={`${project.title} - Image ${index + 1}`}
                             className="w-full h-full object-cover"
                           />

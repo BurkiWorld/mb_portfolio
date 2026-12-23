@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import { Link } from "react-router";
+import { publicAssetUrl } from "../publicAssetUrl";
 
 interface ProjectCardProps {
   title: string;
@@ -30,7 +31,7 @@ export function ProjectCard({
       <Link to={`/${category}/${projectId}`} className="block">
         <div className="relative overflow-hidden rounded-2xl bg-gray-50 aspect-[4/3]">
           <img
-            src={imageUrl}
+            src={publicAssetUrl(imageUrl)}
             alt={title}
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
           />
