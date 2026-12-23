@@ -1,9 +1,9 @@
-import { motion } from 'motion/react';
-import { ProjectCard } from '../components/ProjectCard';
-import { projectsData } from '../data/projects';
+import { motion } from "motion/react";
+import { ProjectCard } from "../components/ProjectCard";
+import { projectsData } from "../data/projects";
 
-const CATEGORY_COLOR = '#3b82f6';
-const CATEGORY_KEY = 'webdev';
+const CATEGORY_COLOR = "#3b82f6";
+const CATEGORY_KEY = "webdev";
 
 export function WebDev() {
   const projects = projectsData[CATEGORY_KEY].projects;
@@ -16,8 +16,7 @@ export function WebDev() {
           className="mb-12 sm:mb-16 space-y-3 sm:space-y-4"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-        >
+          transition={{ duration: 0.6 }}>
           <motion.div
             className="w-16 h-1 rounded-full"
             style={{ backgroundColor: CATEGORY_COLOR }}
@@ -25,9 +24,12 @@ export function WebDev() {
             animate={{ width: 64 }}
             transition={{ delay: 0.3, duration: 0.6 }}
           />
-          <h1 className="text-3xl sm:text-4xl md:text-5xl tracking-tighter">Web Development</h1>
+          <h1 className="text-3xl sm:text-4xl md:text-5xl tracking-tighter">
+            Web Development
+          </h1>
           <p className="text-base sm:text-xl text-gray-500 max-w-2xl leading-relaxed">
-            Building modern, responsive web applications with cutting-edge technologies and best practices.
+            Entwicklung moderner, responsiver Webanwendungen mit innovativen
+            Technologien und nach neuesten Best Practices.
           </p>
         </motion.div>
 
