@@ -110,7 +110,7 @@ export function About() {
                 als Sportlagerleiter ein. Zudem schlägt mein Herz für das lokale
                 Brauchtum, etwa bei der Guggenmusik oder beim Geislechlöpfe.
                 Diese Vielseitigkeit spiegelt sich auch in meinem ehrenamtlichen
-                Einsatz in verschiedenen Vereinen wider. Dabei greife ich gerne
+                Einsatz in verschiedenen Vereinen wieder. Dabei greife ich gerne
                 selbst zum Werkzeug, um Flyer, Plakate oder Textilien zu
                 designen – denn für mich hört kreatives Gestalten nicht bei der
                 digitalen Arbeit auf, sondern ist ein Teil meines gesamten
@@ -185,7 +185,7 @@ export function About() {
                   Signalmanagement und Systemintegration • Technischer Support
                   während Veranstalungen • Veranstaltungstechnik (Licht, Audio,
                   Video) • Umgang mit Projektoren und Bildsystemen •
-                  Belastbarkeit und Arbeiten unter Zeitdruck • Porjekt- und
+                  Belastbarkeit und Arbeiten unter Zeitdruck • Projekt- und
                   kundenorientierte Arbeitsweise
                 </p>
               </motion.div>

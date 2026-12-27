@@ -109,7 +109,7 @@ export const projectsData: Record<string, CategoryData> = {
       {
         id: 'tierfotografie',
         title: 'Tierfotografie Sri Lanka',
-        description: 'Tieren in ihrer natürlichen Umgebung von Sri Lanka.',
+        description: 'Tiere in ihrer natürlichen Umgebung von Sri Lanka.',
         imageUrl: '/images/srilanka/tier1.jpg',
         date: 'Juli 2024',
         category: 'Tierfotografie',
@@ -180,7 +180,7 @@ export const projectsData: Record<string, CategoryData> = {
       {
         id: 'mb-draft',
         title: 'MB Draft',
-        description: 'Erste erfahrung mit erstellung von Grafischen Elementen.',
+        description: 'Erste Erfahrung mit Erstellung von grafischen Elementen.',
         imageUrl: '/images/mbDraft/Sonnenuntergang MB Draft_v3.png',
         date: '2020 - 2021',
         category: 'Brand Design',
