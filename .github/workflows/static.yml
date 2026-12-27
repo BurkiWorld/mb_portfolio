@@ -45,6 +45,9 @@ jobs:
       - name: Build
         run: npm exec -- vite build
         working-directory: my-portfolio
+      - name: SPA fallback
+        run: cp dist/index.html dist/404.html
+        working-directory: my-portfolio
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
