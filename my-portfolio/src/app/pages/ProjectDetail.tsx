@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link } from "react-router";
 import { ArrowLeft, ExternalLink, Calendar, Tag, Users } from "lucide-react";
 import { findCategory } from "../data/projects";
 import { NotFound } from "./NotFound";
+import { useRef } from "react";
 import { PhotoExplorer } from "../components/PhotoExplorer";
 import { publicAssetUrl } from "../publicAssetUrl";
 
@@ -45,14 +46,15 @@ function FotografieLayout({ project, categoryData, category, navigate }: any) {
   const allImages = [
     ...new Set<string>([project.imageUrl, ...(project.additionalImages || [])]),
   ].map(publicAssetUrl);
+  const storyRef = useRef<HTMLDivElement>(null);
 
   return (
     <>
-      <div className="min-h-screen bg-black">
+      <div className="bg-neutral-950">
         {/* Titel steht auf Schwarz, nicht mehr auf einem Foto */}
-        <section className="flex flex-col h-[calc(100svh-5rem)] min-h-[640px] bg-neutral-950">
+        <section className="flex flex-col h-[calc(100svh-5rem)] min-h-[420px] bg-neutral-950">
           <motion.header
-            className="px-4 sm:px-8 pt-5 text-white"
+            className="px-4 sm:px-8 pt-3 sm:pt-5 text-white"
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}>
@@ -69,7 +71,7 @@ function FotografieLayout({ project, categoryData, category, navigate }: any) {
             <h1 className="text-3xl sm:text-4xl lg:text-5xl tracking-tighter">
               {project.title}
             </h1>
-            <p className="mt-1 text-sm sm:text-base text-white/70 max-w-3xl">
+            <p className="mt-1 text-sm sm:text-base text-white/70 max-w-3xl line-clamp-2">
               {project.description}
             </p>
             <div className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-xs sm:text-sm text-white/60">
@@ -93,12 +95,16 @@ function FotografieLayout({ project, categoryData, category, navigate }: any) {
             key={project.id}
             images={allImages}
             title={project.title}
+            onMore={
+              project.fullDescription &&
+              (() => storyRef.current?.scrollIntoView({ behavior: "smooth" }))
+            }
           />
         </section>
 
         {/* About Section */}
         {project.fullDescription && (
-          <div className="bg-gradient-to-b from-white via-gray-50 to-white px-4 sm:px-8 py-32">
+          <div ref={storyRef} className="bg-neutral-950 text-white px-4 sm:px-8 py-20 sm:py-28 border-t border-white/10">
             <motion.div
               className="max-w-4xl mx-auto"
               initial={{ opacity: 0 }}
@@ -117,7 +123,7 @@ function FotografieLayout({ project, categoryData, category, navigate }: any) {
                 <h2 className="text-5xl md:text-6xl tracking-tighter">
                   Die Story
                 </h2>
-                <p className="text-xl text-gray-600 leading-relaxed max-w-3xl mx-auto">
+                <p className="text-xl text-white/70 leading-relaxed max-w-3xl mx-auto">
                   {project.fullDescription.overview}
                 </p>
 
@@ -130,8 +136,8 @@ function FotografieLayout({ project, categoryData, category, navigate }: any) {
                       {project.tools.map((tool: string, index: number) => (
                         <motion.span
                           key={tool}
-                          className="px-5 py-2.5 bg-white rounded-full text-sm border-2 shadow-sm"
-                          style={{ borderColor: categoryData.color + "30" }}
+                          className="px-5 py-2.5 rounded-full text-sm border text-white/80"
+                          style={{ borderColor: categoryData.color + "60" }}
                           initial={{ opacity: 0, y: 20 }}
                           whileInView={{ opacity: 1, y: 0 }}
                           viewport={{ once: true }}
@@ -139,7 +145,7 @@ function FotografieLayout({ project, categoryData, category, navigate }: any) {
                           whileHover={{
                             scale: 1.05,
                             borderColor: categoryData.color,
-                            backgroundColor: categoryData.color + "10",
+                            backgroundColor: categoryData.color + "20",
                           }}>
                           {tool}
                         </motion.span>
@@ -152,36 +158,7 @@ function FotografieLayout({ project, categoryData, category, navigate }: any) {
           </div>
         )}
 
-        {/* CTA Section */}
-        <div className="bg-black text-white px-4 sm:px-8 py-32">
-          <motion.div
-            className="max-w-4xl mx-auto text-center space-y-8"
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8 }}>
-            <h2 className="text-4xl md:text-5xl tracking-tighter">
-              Lassen Sie uns gemeinsam erstellen
-            </h2>
-            <p className="text-xl text-white/60">
-              Haben Sie ein Projekt im Sinn? Lasse deine Vision zum Leben
-              erwecken.
-            </p>
-            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-              <Link
-                to="/contact"
-                className="inline-flex items-center gap-2 px-10 py-4 rounded-full text-sm tracking-wide transition-all"
-                style={{
-                  backgroundColor: categoryData.color,
-                  color: "white",
-                }}>
-                Kontakt aufnehmen
-              </Link>
-            </motion.div>
-          </motion.div>
-        </div>
       </div>
-
     </>
   );
 }

@@ -1,5 +1,5 @@
 import { motion } from "motion/react";
-import { useParams } from "react-router";
+import { Link, useParams } from "react-router";
 import { ProjectCard } from "../components/ProjectCard";
 import { findCategory } from "../data/projects";
 import { NotFound } from "./NotFound";
@@ -11,6 +11,7 @@ export function CategoryPage() {
   if (!category) return <NotFound />;
 
   return (
+    <>
     <div className="min-h-screen px-4 sm:px-8 py-12 sm:py-20">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
@@ -53,5 +54,32 @@ export function CategoryPage() {
         </div>
       </div>
     </div>
+
+    {/* Aufruf unter der Foto-Übersicht */}
+    {category.layout === "gallery" && (
+      <div className="bg-neutral-950 text-white px-4 sm:px-8 py-24 sm:py-32">
+        <motion.div
+          className="max-w-4xl mx-auto text-center space-y-8"
+          initial={{ opacity: 0, y: 40 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.8 }}>
+          <h2 className="text-4xl md:text-5xl tracking-tighter">
+            Lassen Sie uns gemeinsam erstellen
+          </h2>
+          <p className="text-xl text-white/60">
+            Haben Sie ein Projekt im Sinn? Lasse deine Vision zum Leben
+            erwecken.
+          </p>
+          <Link
+            to="/contact"
+            className="inline-flex px-10 py-4 rounded-full text-sm tracking-wide text-white hover:opacity-90 transition-opacity"
+            style={{ backgroundColor: category.color }}>
+            Kontakt aufnehmen
+          </Link>
+        </motion.div>
+      </div>
+    )}
+    </>
   );
 }

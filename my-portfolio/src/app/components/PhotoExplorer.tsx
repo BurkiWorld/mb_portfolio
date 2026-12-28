@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "motion/react";
-import { ChevronLeft, ChevronRight, Shuffle, X } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, Shuffle, X } from "lucide-react";
 
 // Foto-Feld zum Entdecken: Bilder liegen im eigenen Format verstreut, die Maus
 // verschiebt den Ausschnitt und wirkt wie eine Lupe, ein Klick öffnet das Einzelbild.
 
 /** Längste Kante der Vorschau. Kleine Vorschauen halten die Animation flüssig. */
 const PREVIEW_SIZE = 1200;
+const GAP = 10;
+const EDGE = 28;
 
 interface Photo {
   src: string;
@@ -62,33 +64,80 @@ function random(seed: number) {
   };
 }
 
-/** Verteilt die Bilder auf ein loses Raster, damit sie sich nicht überdecken. */
-function arrange(ratios: number[], width: number, height: number, seed: number): Box[] {
+/**
+ * Fügt die Bilder lückenlos zu einem Block zusammen: Gruppen werden zufällig
+ * nebeneinander oder übereinander gesetzt, jedes Bild behält sein Format.
+ * Aus vielen Versuchen gewinnt der, der am besten zum Ausschnitt passt.
+ */
+type Node = { ratio: number; leaf?: number; row?: boolean; kids?: [Node, Node] };
+
+function arrange(ratios: number[], target: number, seed: number) {
   const rand = random(seed);
   const n = ratios.length;
-  const cols = Math.max(1, Math.min(n, Math.round(Math.sqrt((n * width) / height))));
-  const rows = Math.ceil(n / cols);
-  const cells = Array.from({ length: n }, (_, i) => i);
-  for (let i = n - 1; i > 0; i--) {
-    const j = Math.floor(rand() * (i + 1));
-    [cells[i], cells[j]] = [cells[j], cells[i]];
-  }
 
-  return ratios.map((ratio, i) => {
-    const row = Math.floor(cells[i] / cols);
-    const inRow = row === rows - 1 ? n - row * cols : cols;
-    const cw = width / inRow;
-    const ch = height / rows;
-    const area = cw * ch * (0.6 + rand() * 0.4);
-    let w = Math.sqrt(area * ratio);
-    let h = w / ratio;
-    const fit = Math.min(1, (cw * 0.94) / w, (ch * 0.94) / h);
-    w *= fit;
-    h *= fit;
-    const x = (cells[i] % cols) * cw + w / 2 + rand() * (cw - w);
-    const y = row * ch + h / 2 + rand() * (ch - h);
-    return { x, y, w, h }; // x/y = Mittelpunkt
+  const build = (ids: number[], goal: number): Node => {
+    if (ids.length === 1) return { ratio: ratios[ids[0]], leaf: ids[0] };
+    const half = ids.length / 2;
+    const cut = Math.min(ids.length - 1, Math.max(1, Math.round(half + (rand() - 0.5) * half)));
+    const row = goal > 1 !== rand() < 0.25; // true = nebeneinander
+    const next = row ? goal / 2 : goal * 2;
+    const a = build(ids.slice(0, cut), next);
+    const b = build(ids.slice(cut), next);
+    const ratio = row ? a.ratio + b.ratio : 1 / (1 / a.ratio + 1 / b.ratio);
+    return { ratio, row, kids: [a, b] };
+  };
+
+  const place = (node: Node, x: number, y: number, w: number, out: Box[]) => {
+    const h = w / node.ratio;
+    if (!node.kids) {
+      out[node.leaf!] = { x: x + w / 2, y: y + h / 2, w, h }; // x/y = Mittelpunkt
+      return;
+    }
+    const [a, b] = node.kids;
+    if (node.row) {
+      place(a, x, y, h * a.ratio, out);
+      place(b, x + h * a.ratio, y, h * b.ratio, out);
+    } else {
+      place(a, x, y, w, out);
+      place(b, x, y + w / a.ratio, w, out);
+    }
+  };
+
+  let best: { boxes: Box[]; ratio: number; score: number } | null = null;
+  for (let attempt = 0; attempt < 400; attempt++) {
+    const ids = Array.from({ length: n }, (_, i) => i);
+    for (let i = n - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      [ids[i], ids[j]] = [ids[j], ids[i]];
+    }
+    const tree = build(ids, target);
+    const boxes: Box[] = [];
+    place(tree, 0, 0, 1000, boxes);
+    // Passende Form zählt am meisten, dazu nicht zu ungleiche Bildgrössen
+    const areas = boxes.map((b) => Math.log(b.w * b.h));
+    const spread = Math.max(...areas) - Math.min(...areas);
+    const score = Math.abs(Math.log(tree.ratio / target)) + 0.12 * spread;
+    if (!best || score < best.score) best = { boxes, ratio: tree.ratio, score };
+  }
+  return best!;
+}
+
+/** Skaliert den Block auf den Ausschnitt und lässt schmale Fugen zwischen den Bildern. */
+function layout(ratios: number[], width: number, height: number, spreadX: number, spreadY: number, seed: number) {
+  const block = arrange(ratios, (width * spreadX) / (height * spreadY), seed);
+  const blockH = 1000 / block.ratio;
+  const scale = Math.min((width * spreadX) / 1000, (height * spreadY) / blockH);
+  const world = {
+    w: Math.max(width, 1000 * scale + 2 * EDGE),
+    h: Math.max(height, blockH * scale + 2 * EDGE),
+  };
+  const left = (world.w - 1000 * scale) / 2;
+  const top = (world.h - blockH * scale) / 2;
+  const boxes = block.boxes.map((b, i) => {
+    const w = Math.min(b.w * scale - GAP, (b.h * scale - GAP) * ratios[i]);
+    return { x: left + b.x * scale, y: top + b.y * scale, w, h: w / ratios[i] };
   });
+  return { boxes, world };
 }
 
 function Preview({ canvas }: { canvas: HTMLCanvasElement }) {
@@ -99,7 +148,15 @@ function Preview({ canvas }: { canvas: HTMLCanvasElement }) {
   return <div ref={ref} className="w-full h-full" />;
 }
 
-export function PhotoExplorer({ images, title }: { images: string[]; title: string }) {
+export function PhotoExplorer({
+  images,
+  title,
+  onMore,
+}: {
+  images: string[];
+  title: string;
+  onMore?: () => void;
+}) {
   const photos = usePhotos(images);
   const stageRef = useRef<HTMLDivElement>(null);
   const tileRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -110,36 +167,36 @@ export function PhotoExplorer({ images, title }: { images: string[]; title: stri
   const touch = useMemo(() => window.matchMedia("(pointer: coarse)").matches, []);
   const calm = useMemo(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
 
-  // Das Feld ist grösser als der Ausschnitt, damit es etwas zu entdecken gibt.
-  const spreadX = touch ? Math.max(1, images.length / 3.5) : calm ? 1 : 1.2;
-  const spreadY = touch || calm ? 1 : 1.2;
-  const world = { w: size.w * spreadX, h: size.h * spreadY };
+  // Das Feld ist etwas grösser als der Ausschnitt, damit es etwas zu entdecken gibt.
+  // Am Handy deutlich breiter, damit die Bilder gross genug bleiben.
+  const spreadX = calm ? 1 : touch ? 1.9 : 1.12;
+  const spreadY = calm ? 1 : touch ? 1.25 : 1.12;
   const ratioKey = photos.map((p) => p?.ratio ?? 1).join();
-  const boxes = useMemo(
-    () => arrange(ratioKey.split(",").map(Number).slice(0, images.length), world.w || 1, world.h || 1, seed),
-    [ratioKey, world.w, world.h, seed, images.length],
+  const { boxes, world } = useMemo(
+    () => layout(ratioKey.split(",").map(Number), size.w || 1, size.h || 1, spreadX, spreadY, seed),
+    [ratioKey, size.w, size.h, spreadX, spreadY, seed],
   );
 
   const pointer = useRef({ x: 0, y: 0, active: false });
   const pan = useRef({ x: 0, y: 0 });
   const focused = useRef<number | null>(null);
-  const drag = useRef({ x: 0, y: 0, down: false, moved: false });
+  const drag = useRef({ x: 0, y: 0, startX: 0, startY: 0, time: 0, down: false, moved: false });
+  const fling = useRef({ x: 0, y: 0 }); // Schwung nach dem Loslassen
 
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
-    const observer = new ResizeObserver(() => {
-      const w = stage.clientWidth;
-      const h = stage.clientHeight;
-      setSize({ w, h });
-      pan.current = {
-        x: -(w * (spreadX - 1)) / 2,
-        y: -(h * (spreadY - 1)) / 2,
-      };
-    });
+    const observer = new ResizeObserver(() =>
+      setSize({ w: stage.clientWidth, h: stage.clientHeight }),
+    );
     observer.observe(stage);
     return () => observer.disconnect();
-  }, [spreadX, spreadY]);
+  }, []);
+
+  // Ausschnitt in der Mitte beginnen
+  useEffect(() => {
+    pan.current = { x: (size.w - world.w) / 2, y: (size.h - world.h) / 2 };
+  }, [size.w, size.h, world.w, world.h]);
 
   // Animation: jedes Bild gleitet weich zu seiner Zielposition
   const current = useRef<(Box & { s: number; f: number })[]>([]);
@@ -151,6 +208,15 @@ export function PhotoExplorer({ images, title }: { images: string[]; title: stri
       const ease = calm ? 1 : 0.09;
       const focus = focused.current !== null ? boxes[focused.current] : null;
       const p = pointer.current;
+
+      // Nach einem Wisch gleitet das Feld aus
+      const v = fling.current;
+      if (!drag.current.down && (v.x || v.y)) {
+        pan.current.x = Math.min(0, Math.max(size.w - world.w, pan.current.x + v.x));
+        pan.current.y = Math.min(0, Math.max(size.h - world.h, pan.current.y + v.y));
+        v.x = Math.abs(v.x) < 0.3 ? 0 : v.x * 0.93;
+        v.y = Math.abs(v.y) < 0.3 ? 0 : v.y * 0.93;
+      }
 
       let targetX = pan.current.x;
       let targetY = pan.current.y;
@@ -164,12 +230,16 @@ export function PhotoExplorer({ images, title }: { images: string[]; title: stri
         pan.current = { x: targetX, y: targetY };
       }
       offset.x += (targetX - offset.x) * (drag.current.down ? 1 : ease);
-      offset.y += (targetY - offset.y) * ease;
+      offset.y += (targetY - offset.y) * (drag.current.down ? 1 : ease);
 
       // Mittelpunkt der Lupe in Feld-Koordinaten
       let lens: { x: number; y: number } | null = null;
       if (focus) lens = focus;
-      else if (!calm && touch) lens = { x: size.w / 2 - offset.x, y: size.h / 2 - offset.y };
+      else if (!calm && touch) {
+        // Die Lupe folgt dem Finger, sonst liegt sie in der Mitte
+        const at = drag.current.down ? p : { x: size.w / 2, y: size.h / 2 };
+        lens = { x: at.x - offset.x, y: at.y - offset.y };
+      }
       else if (!calm && p.active) lens = { x: p.x - offset.x, y: p.y - offset.y };
       const radius = Math.max(220, Math.min(size.w, size.h) * 0.6);
 
@@ -192,8 +262,8 @@ export function PhotoExplorer({ images, title }: { images: string[]; title: stri
           }
         }
         if (!calm) {
-          x += Math.sin(time / 2600 + i * 1.7) * 6;
-          y += Math.cos(time / 3100 + i * 2.3) * 6;
+          x += Math.sin(time / 2600 + i * 1.7) * 2;
+          y += Math.cos(time / 3100 + i * 2.3) * 2;
         }
         const grow = lens ? 0.9 + 0.65 * near : 1;
         const s = Math.min(grow, (size.w * 0.92) / box.w, (size.h * 0.92) / box.h);
@@ -209,7 +279,7 @@ export function PhotoExplorer({ images, title }: { images: string[]; title: stri
         el.style.width = `${c.w}px`;
         el.style.height = `${c.h}px`;
         el.style.transform = `translate3d(${c.x - c.w / 2 + offset.x}px, ${c.y - c.h / 2 + offset.y}px, 0) scale(${c.s})`;
-        el.style.borderRadius = `${4 + (1 - c.f) * Math.min(c.w, c.h) * 0.14}px`;
+        el.style.borderRadius = `${4 + (1 - c.f) * Math.min(c.w, c.h) * 0.07}px`;
         el.style.opacity = `${0.6 + 0.4 * c.f}`;
         el.style.zIndex = `${1 + Math.round(c.f * 100)}`;
       });
@@ -220,21 +290,50 @@ export function PhotoExplorer({ images, title }: { images: string[]; title: stri
     return () => cancelAnimationFrame(frame);
   }, [boxes, size, world.w, world.h, touch, calm]);
 
+  const clampPan = (axis: "x" | "y", value: number) =>
+    Math.min(0, Math.max(axis === "x" ? size.w - world.w : size.h - world.h, value));
+
+  const down = (e: React.PointerEvent) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const finger = e.pointerType !== "mouse";
+    drag.current = { x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY, time: e.timeStamp, down: finger, moved: false };
+    fling.current = { x: 0, y: 0 };
+    if (finger) {
+      focused.current = null;
+      pointer.current = { x: e.clientX - rect.left, y: e.clientY - rect.top, active: true };
+    }
+  };
+
   const move = (e: React.PointerEvent) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const d = drag.current;
     if (d.down) {
-      const dx = e.clientX - d.x;
-      if (Math.abs(dx) > 6) d.moved = true;
+      if (!d.moved && Math.hypot(e.clientX - d.startX, e.clientY - d.startY) > 8) {
+        d.moved = true;
+        // Erst jetzt festhalten, sonst käme ein Antippen nicht beim Bild an
+        e.currentTarget.setPointerCapture(e.pointerId);
+      }
       if (d.moved) {
-        pan.current.x = Math.min(0, Math.max(size.w - world.w, pan.current.x + dx));
+        const dx = e.clientX - d.x;
+        const dy = e.clientY - d.y;
+        const frames = Math.max(1, (e.timeStamp - d.time) / 16);
+        pan.current = { x: clampPan("x", pan.current.x + dx), y: clampPan("y", pan.current.y + dy) };
+        if (!calm) fling.current = { x: dx / frames, y: dy / frames };
         d.x = e.clientX;
+        d.y = e.clientY;
+        d.time = e.timeStamp;
       }
     }
-    if (e.pointerType === "mouse") {
+    if (e.pointerType === "mouse" || d.down) {
       focused.current = null;
       pointer.current = { x: e.clientX - rect.left, y: e.clientY - rect.top, active: true };
     }
+  };
+
+  const up = (e: React.PointerEvent) => {
+    // Wer vor dem Loslassen stillhält, will keinen Schwung
+    if (e.timeStamp - drag.current.time > 80) fling.current = { x: 0, y: 0 };
+    drag.current.down = false;
   };
 
   const loaded = photos.filter(Boolean).length;
@@ -243,20 +342,18 @@ export function PhotoExplorer({ images, title }: { images: string[]; title: stri
     <>
       <div
         ref={stageRef}
-        className="relative isolate flex-1 min-h-[440px] overflow-clip select-none"
+        className="relative isolate flex-1 min-h-[150px] overflow-clip select-none"
         style={{
-          touchAction: "pan-y",
-          maskImage: "linear-gradient(transparent, black 32px, black calc(100% - 32px), transparent)",
+          // Finger bewegen das Feld statt die Seite; Zoomen bleibt möglich
+          touchAction: "pinch-zoom",
+          maskImage: "linear-gradient(transparent, black 24px, black calc(100% - 24px), transparent)",
         }}
         onPointerMove={move}
-        onPointerDown={(e) => {
-          drag.current = { x: e.clientX, y: e.clientY, down: e.pointerType !== "mouse", moved: false };
-        }}
-        onPointerUp={() => (drag.current.down = false)}
-        onPointerCancel={() => (drag.current.down = false)}
-        onPointerLeave={() => {
-          pointer.current.active = false;
-          drag.current.down = false;
+        onPointerDown={down}
+        onPointerUp={up}
+        onPointerCancel={up}
+        onPointerLeave={(e) => {
+          if (e.pointerType === "mouse") pointer.current.active = false;
         }}>
         {photos.map(
           (photo, i) =>
@@ -289,10 +386,19 @@ export function PhotoExplorer({ images, title }: { images: string[]; title: stri
         )}
       </div>
 
-      <div className="flex items-center justify-between gap-4 px-4 sm:px-8 py-4 text-xs sm:text-sm text-white/60">
-        <span>
-          {touch ? "Seitlich wischen zum Stöbern, antippen zum Ansehen" : "Mit der Maus stöbern, klicken zum Ansehen"}
+      <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 px-4 sm:px-8 py-2 sm:py-4 text-xs sm:text-sm text-white/60">
+        <span className="w-full sm:w-auto sm:mr-auto">
+          {touch ? "Mit dem Finger stöbern, antippen zum Ansehen" : "Mit der Maus stöbern, klicken zum Ansehen"}
         </span>
+        {onMore && (
+          <button
+            type="button"
+            onClick={onMore}
+            className="flex items-center gap-1 text-white/80 hover:text-white">
+            Zur Story
+            <ChevronDown className="w-4 h-4" />
+          </button>
+        )}
         <button
           type="button"
           onClick={() => setSeed((s) => s + 1)}
@@ -335,6 +441,7 @@ function Lightbox({
   const [view, setView] = useState({ w: window.innerWidth, h: window.innerHeight });
   const [from] = useState(() => tileRect(start));
   const closeRef = useRef<HTMLButtonElement>(null);
+  const swipeStart = useRef(0);
   const photo = photos[index]!;
   const available = photos.flatMap((p, i) => (p ? [i] : []));
 
@@ -381,7 +488,17 @@ function Lightbox({
   const arrow = "absolute z-10 text-white/60 hover:text-white p-2 sm:p-4 rounded-full hover:bg-white/10";
 
   return (
-    <div className="fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-label={title} onClick={() => setClosing(true)}>
+    <div
+      className="fixed inset-0 z-[60]"
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+      onClick={() => setClosing(true)}
+      onTouchStart={(e) => (swipeStart.current = e.touches[0].clientX)}
+      onTouchEnd={(e) => {
+        const dx = e.changedTouches[0].clientX - swipeStart.current;
+        if (Math.abs(dx) > 60 && available.length > 1) step(dx < 0 ? 1 : -1);
+      }}>
       <motion.div
         className="absolute inset-0 bg-black"
         initial={{ opacity: 0 }}
