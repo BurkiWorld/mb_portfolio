@@ -1,27 +1,7 @@
 import { motion } from "motion/react";
+import { skills } from "../data/projects";
 
 export function About() {
-  const skills = [
-    "Fotografie",
-    "Web Development",
-    "UI/UX Design",
-    "Brand Identity",
-    "React & TypeScript",
-    "MS Office Suite",
-    "Adobe Suite",
-    "Jira & Confluence",
-    "Blender, Cinema 4D",
-    "3D Printing",
-    "Arduino & Raspberry Pi",
-    "Projektmanagement",
-    "Teamführung",
-    "Kreatives Storytelling",
-    "TouchDesigner",
-    "Barco Event Master",
-    "QLab",
-    "Figma",
-  ];
-
   return (
     <div className="min-h-screen px-4 sm:px-8 py-12 sm:py-20">
       <div className="max-w-4xl mx-auto">
