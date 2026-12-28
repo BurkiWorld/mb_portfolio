@@ -1,0 +1,11 @@
+{
+  "name": "portfolio-cms",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.9" },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "setup-password": "node hash-password.js",
+    "test": "node --test"
+  }
+}

@@ -1,0 +1,31 @@
+:root { color-scheme: light; --line: #e5e7eb; --muted: #6b7280; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: #f9fafb; color: #111; }
+header { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 16px; background: #fff; border-bottom: 1px solid var(--line); }
+header strong { margin-right: 12px; }
+.spacer { flex: 1; }
+main { max-width: 860px; margin: 0 auto; padding: 24px 16px 80px; }
+button, .file { font: inherit; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff; cursor: pointer; }
+button:hover, .file:hover { border-color: #111; }
+button:disabled { opacity: .4; cursor: default; }
+button.primary, button.active { background: #111; color: #fff; border-color: #111; }
+button.danger { color: #b91c1c; }
+h1 { font-size: 22px; margin: 0 0 16px; }
+h2 { font-size: 16px; margin: 0; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.row > .grow { flex: 1; min-width: 160px; }
+label { display: block; margin-top: 12px; font-size: 13px; color: var(--muted); }
+input, textarea, select { display: block; width: 100%; margin-top: 4px; padding: 8px 10px; font: inherit; color: #111; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+input[type=color] { width: 70px; height: 38px; padding: 2px; }
+input[type=checkbox] { display: inline; width: auto; margin-right: 6px; }
+textarea { resize: vertical; min-height: 80px; }
+.thumb { width: 88px; height: 66px; object-fit: cover; border-radius: 8px; background: #eee; }
+.hint { font-size: 13px; color: var(--muted); margin: 6px 0; }
+.file input { display: none; }
+.file { display: inline-block; margin: 8px 0 0; color: #111; }
+.login { max-width: 340px; margin: 12vh auto; }
+.login button { margin-top: 16px; width: 100%; }
+#toast { position: fixed; z-index: 3; bottom: 16px; left: 50%; transform: translateX(-50%); max-width: 92vw; padding: 10px 16px; border-radius: 10px; background: #111; color: #fff; display: none; }
+#toast.show { display: block; }
+#toast.error { background: #b91c1c; }

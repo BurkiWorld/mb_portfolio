@@ -10,6 +10,7 @@ interface ProjectCardProps {
   index: number;
   projectId: string;
   category: string;
+  comingSoon?: boolean;
 }
 
 export function ProjectCard({
@@ -20,6 +21,7 @@ export function ProjectCard({
   index,
   projectId,
   category,
+  comingSoon,
 }: ProjectCardProps) {
   return (
     <motion.div
@@ -28,7 +30,9 @@ export function ProjectCard({
       transition={{ delay: index * 0.1, duration: 0.5 }}
       whileHover={{ y: -8 }}
       className="group">
-      <Link to={`/${category}/${projectId}`} className="block">
+      <Link
+        to={comingSoon ? `/${category}` : `/${category}/${projectId}`}
+        className="block">
         <div className="relative overflow-hidden rounded-2xl bg-gray-50 aspect-[4/3]">
           <img
             src={publicAssetUrl(imageUrl)}

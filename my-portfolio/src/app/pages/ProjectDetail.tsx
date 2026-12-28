@@ -1,40 +1,25 @@
 import { motion, AnimatePresence, useScroll, useTransform } from "motion/react";
 import { useParams, useNavigate, Link } from "react-router";
 import { ArrowLeft, ExternalLink, Calendar, Tag, Users, X } from "lucide-react";
-import { projectsData } from "../data/projects";
+import { findCategory } from "../data/projects";
+import { NotFound } from "./NotFound";
 import { useState, useRef, useEffect } from "react";
 import { publicAssetUrl } from "../publicAssetUrl";
 
 export function ProjectDetail() {
-  const { projectId } = useParams();
+  const { category, projectId } = useParams();
   const navigate = useNavigate();
-  const location = window.location.pathname;
 
-  // Extract category from path
-  const category = location.split("/")[1];
-
-  const categoryData = category
-    ? projectsData[category as keyof typeof projectsData]
-    : null;
-  const project = categoryData?.projects.find((p) => p.id === projectId);
-  const isFotografie = category === "fotografie";
+  const categoryData = findCategory(category);
+  const project = categoryData?.projects.find(
+    (p) => p.id === projectId && !p.comingSoon,
+  );
 
   if (!project || !categoryData) {
-    return (
-      <div className="min-h-screen flex items-center justify-center px-4">
-        <div className="text-center space-y-4">
-          <h1 className="text-xl sm:text-2xl">Project not found</h1>
-          <Link
-            to="/"
-            className="text-gray-500 hover:text-gray-900 text-sm sm:text-base">
-            Zurück zur Startseite
-          </Link>
-        </div>
-      </div>
-    );
+    return <NotFound message="Projekt nicht gefunden" />;
   }
 
-  if (isFotografie) {
+  if (categoryData.layout === "gallery") {
     return (
       <FotografieLayout
         project={project}
@@ -126,7 +111,7 @@ function FotografieLayout({ project, categoryData, category, navigate }: any) {
               animate={{ opacity: 1, x: 0 }}
               whileHover={{ x: -4 }}>
               <ArrowLeft className="w-5 h-5" />
-              <span>Zurück zu {categoryData.name}</span>
+              <span>Zurück zu {categoryData.label}</span>
             </motion.button>
 
             <div className="flex-1 flex items-center justify-center">
@@ -427,7 +412,7 @@ function PortfolioLayout({ project, categoryData, category, navigate }: any) {
           animate={{ opacity: 1, x: 0 }}
           whileHover={{ x: -4 }}>
           <ArrowLeft className="w-5 h-5" />
-          <span>Zurück zu {categoryData.name}</span>
+          <span>Zurück zu {categoryData.label}</span>
         </motion.button>
 
         <motion.div
@@ -450,14 +435,18 @@ function PortfolioLayout({ project, categoryData, category, navigate }: any) {
           </p>
 
           <div className="flex flex-wrap gap-6 pt-4">
-            <div className="flex items-center gap-2 text-sm text-gray-600">
-              <Calendar className="w-4 h-4" />
-              <span>{project.date}</span>
-            </div>
-            <div className="flex items-center gap-2 text-sm text-gray-600">
-              <Tag className="w-4 h-4" />
-              <span>{project.category}</span>
-            </div>
+            {project.date && (
+              <div className="flex items-center gap-2 text-sm text-gray-600">
+                <Calendar className="w-4 h-4" />
+                <span>{project.date}</span>
+              </div>
+            )}
+            {project.category && (
+              <div className="flex items-center gap-2 text-sm text-gray-600">
+                <Tag className="w-4 h-4" />
+                <span>{project.category}</span>
+              </div>
+            )}
             {project.link && (
               <a
                 href={project.link}

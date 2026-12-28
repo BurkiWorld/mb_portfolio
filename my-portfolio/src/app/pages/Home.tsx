@@ -1,10 +1,7 @@
 import { motion } from "motion/react";
 import { Link } from "react-router";
 import { useState, useEffect } from "react";
-import orangeBeanie from "../../imports/3d_Cartoon_MB_Beanieonly_orange.png";
-import blueBeanie from "../../imports/3d_Cartoon_MB_Beanieonly_blau.png";
 import redBeanie from "../../imports/3d_Cartoon_MB_redBeanie.png";
-import greenBeanie from "../../imports/3d_Cartoon_MB_Beanieonly_green.png";
 import characterBase from "../../imports/3d_Cartoon_MB_redBeanie.png";
 import { useOutletContext } from "react-router";
 
@@ -20,18 +17,6 @@ export function Home() {
     window.addEventListener("resize", checkMobile);
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
-
-  const categories = [
-    {
-      path: "/fotografie",
-      name: "fotografie",
-      color: "#f59e0b",
-      image: orangeBeanie,
-    },
-    { path: "/webdev", name: "Web Dev", color: "#3b82f6", image: blueBeanie },
-    { path: "/design", name: "Design", color: "#891814", image: redBeanie },
-    { path: "/other", name: "Other", color: "#10b981", image: greenBeanie },
-  ];
 
   return (
     <div className="fixed inset-0 bg-white overflow-hidden">
