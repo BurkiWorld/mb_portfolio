@@ -8,8 +8,6 @@ import { ChevronDown, ChevronLeft, ChevronRight, Shuffle, X } from "lucide-react
 
 /** Längste Kante der Vorschau. Kleine Vorschauen halten die Animation flüssig. */
 const PREVIEW_SIZE = 1200;
-const GAP = 10;
-const EDGE = 28;
 
 interface Photo {
   src: string;
@@ -64,93 +62,61 @@ function random(seed: number) {
   };
 }
 
-/**
- * Fügt die Bilder lückenlos zu einem Block zusammen: Gruppen werden zufällig
- * nebeneinander oder übereinander gesetzt, jedes Bild behält sein Format.
- * Aus vielen Versuchen gewinnt der, der am besten zum Ausschnitt passt.
- */
-type Node = { ratio: number; leaf?: number; row?: boolean; kids?: [Node, Node] };
+const EDGE = 14;
 
-function arrange(ratios: number[], target: number, seed: number) {
-  const rand = random(seed);
+const hits = (b: Box, x: number, y: number) =>
+  Math.abs(x - b.x) <= b.w / 2 && Math.abs(y - b.y) <= b.h / 2;
+
+/**
+ * Verteilt die Fotos zufällig auf einer kreisförmigen Umlaufbahn um die Mitte.
+ * Jedes bekommt seinen eigenen Winkel-Abschnitt; passt nicht alles ohne
+ * Überlappung, werden alle etwas kleiner. x/y = Mittelpunkt.
+ */
+function orbit(ratios: number[], width: number, height: number, seed: number): Box[] {
   const n = ratios.length;
+  const cx = width / 2;
+  const cy = height / 2;
+  // Eher Kreis als Band: auf breiten Bildschirmen nicht bis ganz an den Rand
+  const rx = Math.min(width / 2, height * 1.05) - EDGE;
+  const ry = height / 2 - EDGE;
+  let base = Math.min(150, Math.sqrt((Math.PI * rx * ry * 0.42) / n));
 
-  const build = (ids: number[], goal: number): Node => {
-    if (ids.length === 1) return { ratio: ratios[ids[0]], leaf: ids[0] };
-    const half = ids.length / 2;
-    const cut = Math.min(ids.length - 1, Math.max(1, Math.round(half + (rand() - 0.5) * half)));
-    const row = goal > 1 !== rand() < 0.25; // true = nebeneinander
-    const next = row ? goal / 2 : goal * 2;
-    const a = build(ids.slice(0, cut), next);
-    const b = build(ids.slice(cut), next);
-    const ratio = row ? a.ratio + b.ratio : 1 / (1 / a.ratio + 1 / b.ratio);
-    return { ratio, row, kids: [a, b] };
-  };
-
-  const place = (node: Node, x: number, y: number, w: number, out: Box[]) => {
-    const h = w / node.ratio;
-    if (!node.kids) {
-      out[node.leaf!] = { x: x + w / 2, y: y + h / 2, w, h }; // x/y = Mittelpunkt
-      return;
-    }
-    const [a, b] = node.kids;
-    if (node.row) {
-      place(a, x, y, h * a.ratio, out);
-      place(b, x + h * a.ratio, y, h * b.ratio, out);
-    } else {
-      place(a, x, y, w, out);
-      place(b, x, y + w / a.ratio, w, out);
-    }
-  };
-
-  let best: { boxes: Box[]; ratio: number; score: number } | null = null;
-  for (let attempt = 0; attempt < 400; attempt++) {
-    const ids = Array.from({ length: n }, (_, i) => i);
-    for (let i = n - 1; i > 0; i--) {
-      const j = Math.floor(rand() * (i + 1));
-      [ids[i], ids[j]] = [ids[j], ids[i]];
-    }
-    const tree = build(ids, target);
+  for (let round = 0; ; round++, base *= 0.93) {
+    const rand = random(seed + round);
+    const order = ratios.map((_, i) => i).sort(() => rand() - 0.5);
+    const start = rand() * Math.PI * 2;
     const boxes: Box[] = [];
-    place(tree, 0, 0, 1000, boxes);
-    // Passende Form zählt am meisten, dazu nicht zu ungleiche Bildgrössen
-    const areas = boxes.map((b) => Math.log(b.w * b.h));
-    const spread = Math.max(...areas) - Math.min(...areas);
-    const score = Math.abs(Math.log(tree.ratio / target)) + 0.12 * spread;
-    if (!best || score < best.score) best = { boxes, ratio: tree.ratio, score };
-  }
-  return best!;
-}
+    const placed: Box[] = [];
 
-/** Durchschnittliche Bildgrösse in Ruhe, abhängig vom Ausschnitt. */
-const tileSize = (width: number, height: number) =>
-  Math.min(230, Math.max(105, Math.min(width, height) * 0.38));
+    const complete = order.every((i, slot) => {
+      const area = (base * (0.8 + rand() * 0.45)) ** 2;
+      const w = Math.sqrt(area * ratios[i]);
+      const h = w / ratios[i];
+      const angle = start + (slot / n) * Math.PI * 2;
 
-/**
- * Setzt den Block in die Mitte des Feldes. Die Bilder behalten ihre kleine
- * Grösse; erst wenn viele Fotos nicht mehr passen, wächst das Feld.
- */
-function layout(ratios: number[], width: number, height: number, slack: number, seed: number) {
-  const block = arrange(ratios, width / height, seed);
-  const area = ratios.length * tileSize(width, height) ** 2;
-  let scale = Math.sqrt(area * block.ratio) / 1000;
-  // Passt alles auf eine Seite, darf der Block nicht über den Rand stehen
-  if (area < width * height) {
-    scale = Math.min(scale, (width - 2 * EDGE) / 1000, ((height - 2 * EDGE) * block.ratio) / 1000);
+      for (let attempt = 0; attempt < 150; attempt++) {
+        // Zuerst nahe am eigenen Winkel suchen, dann immer weiter weg
+        const at = angle + (rand() - 0.5) * (0.5 + attempt / 25);
+        const reach = 0.5 + rand() * 0.5;
+        const x = cx + Math.cos(at) * (rx - w / 2) * reach;
+        const y = cy + Math.sin(at) * (ry - h / 2) * reach;
+        const middle = Math.hypot((x - cx) / rx, (y - cy) / ry) < 0.4;
+        const free = placed.every(
+          (o) => Math.abs(x - o.x) > (w + o.w) / 2 + 10 || Math.abs(y - o.y) > (h + o.h) / 2 + 10,
+        );
+        if ((!middle || n < 3) && free) {
+          boxes[i] = { x, y, w, h };
+          placed.push(boxes[i]);
+          return true;
+        }
+      }
+      return false;
+    });
+
+    if (complete || round > 30) {
+      return ratios.map((r, i) => boxes[i] ?? { x: cx, y: cy, w: base * r, h: base });
+    }
   }
-  const blockW = 1000 * scale;
-  const blockH = blockW / block.ratio;
-  const world = {
-    w: Math.max(width * (1 + slack), blockW + 2 * EDGE),
-    h: Math.max(height * (1 + slack), blockH + 2 * EDGE),
-  };
-  const left = (world.w - blockW) / 2;
-  const top = (world.h - blockH) / 2;
-  const boxes = block.boxes.map((b, i) => {
-    const w = Math.min(b.w * scale - GAP, (b.h * scale - GAP) * ratios[i]);
-    return { x: left + b.x * scale, y: top + b.y * scale, w, h: w / ratios[i] };
-  });
-  return { boxes, world };
 }
 
 function Preview({ canvas }: { canvas: HTMLCanvasElement }) {
@@ -176,23 +142,10 @@ export function PhotoExplorer({
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1e9));
   const [open, setOpen] = useState<number | null>(null);
+  const [active, setActive] = useState<number | null>(null); // Foto in der Mitte
 
   const touch = useMemo(() => window.matchMedia("(pointer: coarse)").matches, []);
   const calm = useMemo(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
-
-  // Etwas Spielraum, damit sich das Feld bewegen lässt (am Handy mehr).
-  const slack = calm ? 0 : touch ? 0.2 : 0.08;
-  const ratioKey = photos.map((p) => p?.ratio ?? 1).join();
-  const { boxes, world } = useMemo(
-    () => layout(ratioKey.split(",").map(Number), size.w || 1, size.h || 1, slack, seed),
-    [ratioKey, size.w, size.h, slack, seed],
-  );
-
-  const pointer = useRef({ x: 0, y: 0, active: false });
-  const pan = useRef({ x: 0, y: 0 });
-  const focused = useRef<number | null>(null);
-  const drag = useRef({ x: 0, y: 0, startX: 0, startY: 0, time: 0, down: false, moved: false });
-  const fling = useRef({ x: 0, y: 0 }); // Schwung nach dem Loslassen
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -204,150 +157,39 @@ export function PhotoExplorer({
     return () => observer.disconnect();
   }, []);
 
-  // Ausschnitt in der Mitte beginnen
-  useEffect(() => {
-    pan.current = { x: (size.w - world.w) / 2, y: (size.h - world.h) / 2 };
-  }, [size.w, size.h, world.w, world.h]);
+  const ratioKey = photos.map((p) => p?.ratio ?? 1).join();
+  const ratios = useMemo(() => ratioKey.split(",").map(Number), [ratioKey]);
+  const boxes = useMemo(
+    () => orbit(ratios, size.w || 1, size.h || 1, seed),
+    [ratios, size.w, size.h, seed],
+  );
 
-  // Animation: jedes Bild gleitet weich zu seiner Zielposition
-  const current = useRef<(Box & { s: number; f: number })[]>([]);
-  useEffect(() => {
-    let frame = 0;
-    const offset = { ...pan.current };
+  // In der Mitte sind alle Fotos gleich hoch, egal wie klein sie im Orbit sind
+  const bigHeight = Math.min(size.h * 0.94, (size.w * 0.94) / Math.max(...ratios));
+  const big = (i: number): Box => ({ x: size.w / 2, y: size.h / 2, w: bigHeight * ratios[i], h: bigHeight });
 
-    const tick = (time: number) => {
-      const ease = calm ? 1 : 0.09;
-      const focus = focused.current !== null ? boxes[focused.current] : null;
-      const p = pointer.current;
+  const press = useRef({ x: 0, y: 0, down: false, moved: false, onBig: false });
 
-      // Nach einem Wisch gleitet das Feld aus
-      const v = fling.current;
-      if (!drag.current.down && (v.x || v.y)) {
-        pan.current.x = Math.min(0, Math.max(size.w - world.w, pan.current.x + v.x));
-        pan.current.y = Math.min(0, Math.max(size.h - world.h, pan.current.y + v.y));
-        v.x = Math.abs(v.x) < 0.3 ? 0 : v.x * 0.93;
-        v.y = Math.abs(v.y) < 0.3 ? 0 : v.y * 0.93;
-      }
-
-      let targetX = pan.current.x;
-      let targetY = pan.current.y;
-      if (focus) {
-        targetX = Math.min(0, Math.max(size.w - world.w, size.w / 2 - focus.x));
-        targetY = Math.min(0, Math.max(size.h - world.h, size.h / 2 - focus.y));
-      } else if (!touch && p.active) {
-        const along = (v: number, max: number) => Math.min(1, Math.max(0, (v / max - 0.1) / 0.8));
-        targetX = -along(p.x, size.w) * (world.w - size.w);
-        targetY = -along(p.y, size.h) * (world.h - size.h);
-        pan.current = { x: targetX, y: targetY };
-      }
-      offset.x += (targetX - offset.x) * (drag.current.down ? 1 : ease);
-      offset.y += (targetY - offset.y) * (drag.current.down ? 1 : ease);
-
-      // Mittelpunkt der Lupe in Feld-Koordinaten
-      let lens: { x: number; y: number } | null = null;
-      if (focus) lens = focus;
-      else if (!calm && touch) {
-        // Die Lupe folgt dem Finger, sonst liegt sie in der Mitte
-        const at = drag.current.down ? p : { x: size.w / 2, y: size.h / 2 };
-        lens = { x: at.x - offset.x, y: at.y - offset.y };
-      }
-      else if (!calm && p.active) lens = { x: p.x - offset.x, y: p.y - offset.y };
-      const radius = tileSize(size.w, size.h) * 1.6;
-
-      boxes.forEach((box, i) => {
-        const el = tileRefs.current[i];
-        if (!el) return;
-        let { x, y } = box;
-        let near = 0;
-        let over = false;
-        if (lens) {
-          const dx = box.x - lens.x;
-          const dy = box.y - lens.y;
-          // Abstand zum Bildrand, nicht zur Mitte
-          const d = Math.hypot(Math.max(0, Math.abs(dx) - box.w / 2), Math.max(0, Math.abs(dy) - box.h / 2));
-          near = Math.max(0, 1 - d / radius) ** 2.5;
-          over = d === 0;
-          const dist = Math.hypot(dx, dy) || 1;
-          if (dist < radius * 1.6 && d > 0) {
-            const push = Math.sin((Math.PI * dist) / (radius * 1.6)) * radius * 0.12;
-            x += (dx / dist) * push;
-            y += (dy / dist) * push;
-          }
-        }
-        if (!calm) {
-          x += Math.sin(time / 2600 + i * 1.7) * 2;
-          y += Math.cos(time / 3100 + i * 2.3) * 2;
-        }
-        // Nur das Bild unter der Maus wird deutlich grösser, Nachbarn kaum
-        const grow = over ? 1.6 : 1 + 0.08 * near;
-        const s = Math.min(grow, (size.w * 0.92) / box.w, (size.h * 0.92) / box.h);
-
-        const c = (current.current[i] ??= { x: size.w / 2 - offset.x, y: size.h / 2 - offset.y, w: box.w, h: box.h, s: 0.2, f: 0 });
-        c.x += (x - c.x) * ease;
-        c.y += (y - c.y) * ease;
-        c.w += (box.w - c.w) * ease;
-        c.h += (box.h - c.h) * ease;
-        c.s += (s - c.s) * ease;
-        c.f += ((lens ? near : 0.6) - c.f) * ease;
-
-        el.style.width = `${c.w}px`;
-        el.style.height = `${c.h}px`;
-        el.style.transform = `translate3d(${c.x - c.w / 2 + offset.x}px, ${c.y - c.h / 2 + offset.y}px, 0) scale(${c.s})`;
-        el.style.borderRadius = `${4 + (1 - c.f) * Math.min(c.w, c.h) * 0.07}px`;
-        el.style.opacity = `${0.6 + 0.4 * c.f}`;
-        el.style.zIndex = `${Math.round(c.s * 100)}`;
-      });
-      frame = requestAnimationFrame(tick);
-    };
-
-    if (size.w) frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [boxes, size, world.w, world.h, touch, calm]);
-
-  const clampPan = (axis: "x" | "y", value: number) =>
-    Math.min(0, Math.max(axis === "x" ? size.w - world.w : size.h - world.h, value));
-
-  const down = (e: React.PointerEvent) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const finger = e.pointerType !== "mouse";
-    drag.current = { x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY, time: e.timeStamp, down: finger, moved: false };
-    fling.current = { x: 0, y: 0 };
-    if (finger) {
-      focused.current = null;
-      pointer.current = { x: e.clientX - rect.left, y: e.clientY - rect.top, active: true };
-    }
+  const position = (e: { clientX: number; clientY: number }) => {
+    const rect = stageRef.current!.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  };
+  const slotAt = (x: number, y: number) => {
+    const i = boxes.findIndex((b, n) => photos[n] && hits(b, x, y));
+    return i < 0 ? null : i;
   };
 
-  const move = (e: React.PointerEvent) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const d = drag.current;
-    if (d.down) {
-      if (!d.moved && Math.hypot(e.clientX - d.startX, e.clientY - d.startY) > 8) {
-        d.moved = true;
-        // Erst jetzt festhalten, sonst käme ein Antippen nicht beim Bild an
-        e.currentTarget.setPointerCapture(e.pointerId);
-      }
-      if (d.moved) {
-        const dx = e.clientX - d.x;
-        const dy = e.clientY - d.y;
-        const frames = Math.max(1, (e.timeStamp - d.time) / 16);
-        pan.current = { x: clampPan("x", pan.current.x + dx), y: clampPan("y", pan.current.y + dy) };
-        if (!calm) fling.current = { x: dx / frames, y: dy / frames };
-        d.x = e.clientX;
-        d.y = e.clientY;
-        d.time = e.timeStamp;
-      }
-    }
-    if (e.pointerType === "mouse" || d.down) {
-      focused.current = null;
-      pointer.current = { x: e.clientX - rect.left, y: e.clientY - rect.top, active: true };
-    }
-  };
+  // Entscheidend ist der Platz im Orbit, nicht wo das Bild gerade fliegt. So flackert nichts.
+  const browse = (x: number, y: number) =>
+    setActive((current) => {
+      const slot = slotAt(x, y);
+      if (slot !== null) return slot;
+      return current !== null && hits(big(current), x, y) ? current : null;
+    });
 
-  const up = (e: React.PointerEvent) => {
-    // Wer vor dem Loslassen stillhält, will keinen Schwung
-    if (e.timeStamp - drag.current.time > 80) fling.current = { x: 0, y: 0 };
-    drag.current.down = false;
+  const show = (i: number) => {
+    setActive(null);
+    setOpen(i);
   };
 
   const loaded = photos.filter(Boolean).length;
@@ -356,42 +198,82 @@ export function PhotoExplorer({
     <>
       <div
         ref={stageRef}
-        className="relative isolate flex-1 min-h-[150px] overflow-clip select-none"
-        style={{
-          // Finger bewegen das Feld statt die Seite; Zoomen bleibt möglich
-          touchAction: "pinch-zoom",
-          maskImage: "linear-gradient(transparent, black 24px, black calc(100% - 24px), transparent)",
+        className={`relative isolate flex-1 min-h-[150px] overflow-clip select-none ${active !== null ? "cursor-pointer" : ""}`}
+        // Finger bewegen die Fotos statt die Seite; Zoomen bleibt möglich
+        style={{ touchAction: "pinch-zoom" }}
+        onPointerDown={(e) => {
+          const { x, y } = position(e);
+          const onBig = active !== null && hits(big(active), x, y);
+          press.current = { x: e.clientX, y: e.clientY, down: true, moved: false, onBig };
+          if (e.pointerType !== "mouse" && !onBig) browse(x, y);
         }}
-        onPointerMove={move}
-        onPointerDown={down}
-        onPointerUp={up}
-        onPointerCancel={up}
+        onPointerMove={(e) => {
+          const d = press.current;
+          if (d.down && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8) d.moved = true;
+          if (e.pointerType === "mouse" || d.down) {
+            const { x, y } = position(e);
+            browse(x, y);
+          }
+        }}
+        onPointerUp={() => (press.current.down = false)}
+        onPointerCancel={() => (press.current.down = false)}
         onPointerLeave={(e) => {
-          if (e.pointerType === "mouse") pointer.current.active = false;
+          if (e.pointerType === "mouse") setActive(null);
+        }}
+        onClick={(e) => {
+          if (press.current.moved) return;
+          const { x, y } = position(e);
+          const i = press.current.onBig ? active : (slotAt(x, y) ?? (active !== null && hits(big(active), x, y) ? active : null));
+          if (i !== null) show(i);
         }}>
-        {photos.map(
-          (photo, i) =>
-            photo && (
-              <button
-                key={photo.src}
-                ref={(el) => {
-                  tileRefs.current[i] = el;
-                }}
-                type="button"
-                aria-label={`${title}, Foto ${i + 1} vergrössern`}
-                className="absolute left-0 top-0 overflow-hidden cursor-pointer shadow-2xl shadow-black/60 focus-visible:outline-2 focus-visible:outline-white"
-                style={{ width: 0, height: 0, opacity: 0, visibility: open === i ? "hidden" : "visible" }}
-                onFocus={(e) => {
-                  if (e.currentTarget.matches(":focus-visible")) focused.current = i;
-                }}
-                onBlur={() => (focused.current = null)}
-                onClick={() => {
-                  if (!drag.current.moved) setOpen(i);
-                }}>
+        {photos.map((photo, i) => {
+          if (!photo || !size.w) return null;
+          const selected = active === i;
+          const box = selected ? big(i) : boxes[i];
+          return (
+            <motion.button
+              key={photo.src}
+              ref={(el: HTMLButtonElement | null) => {
+                tileRefs.current[i] = el;
+              }}
+              type="button"
+              aria-label={`${title}, Foto ${i + 1} vergrössern`}
+              className="absolute left-0 top-0 pointer-events-none focus-visible:outline-2 focus-visible:outline-white"
+              style={{ zIndex: selected ? 20 : 1, visibility: open === i ? "hidden" : "visible" }}
+              initial={{ x: size.w / 2, y: size.h / 2, width: 0, height: 0, opacity: 0 }}
+              animate={{
+                x: box.x - box.w / 2,
+                y: box.y - box.h / 2,
+                width: box.w,
+                height: box.h,
+                opacity: active === null || selected ? 1 : 0.35,
+              }}
+              transition={calm ? { duration: 0 } : { type: "spring", stiffness: 190, damping: 26 }}
+              onFocus={(e) => {
+                if (e.currentTarget.matches(":focus-visible")) setActive(i);
+              }}
+              onBlur={() => setActive(null)}
+              onClick={(e) => {
+                // Nur Tastatur; Maus und Finger wertet die Fläche aus
+                if (e.detail === 0) {
+                  e.stopPropagation();
+                  show(i);
+                }
+              }}>
+              {/* leichtes Schweben im Orbit */}
+              <motion.div
+                className="w-full h-full overflow-hidden rounded-lg shadow-2xl shadow-black/60"
+                animate={selected || calm ? { x: 0, y: 0 } : { x: [0, 4, 0, -4, 0], y: [-4, 0, 4, 0, -4] }}
+                transition={
+                  selected || calm
+                    ? { duration: 0.3 }
+                    : { duration: 9 + (i % 5), repeat: Infinity, ease: "linear" }
+                }>
                 <Preview canvas={photo.preview} />
-              </button>
-            ),
-        )}
+              </motion.div>
+            </motion.button>
+          );
+        })}
 
         {loaded === 0 && (
           <p className="absolute inset-0 flex items-center justify-center text-sm text-white/50">
@@ -402,20 +284,17 @@ export function PhotoExplorer({
 
       <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 px-4 sm:px-8 py-2 sm:py-4 text-xs sm:text-sm text-white/60">
         <span className="w-full sm:w-auto sm:mr-auto">
-          {touch ? "Mit dem Finger stöbern, antippen zum Ansehen" : "Mit der Maus stöbern, klicken zum Ansehen"}
+          {touch ? "Mit dem Finger über die Fotos fahren, antippen zum Ansehen" : "Mit der Maus stöbern, klicken zum Ansehen"}
         </span>
         {onMore && (
-          <button
-            type="button"
-            onClick={onMore}
-            className="flex items-center gap-1 text-white/80 hover:text-white">
+          <button type="button" onClick={onMore} className="flex items-center gap-1 text-white/80 hover:text-white">
             Zur Story
             <ChevronDown className="w-4 h-4" />
           </button>
         )}
         <button
           type="button"
-          onClick={() => setSeed((s) => s + 1)}
+          onClick={() => setSeed((s) => s + 101)}
           className="flex shrink-0 items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-white/80 hover:border-white hover:text-white transition-colors">
           <Shuffle className="w-4 h-4" />
           Neu mischen
