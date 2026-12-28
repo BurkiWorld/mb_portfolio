@@ -1,9 +1,9 @@
-import { motion, AnimatePresence, useScroll, useTransform } from "motion/react";
+import { motion } from "motion/react";
 import { useParams, useNavigate, Link } from "react-router";
-import { ArrowLeft, ExternalLink, Calendar, Tag, Users, X } from "lucide-react";
+import { ArrowLeft, ExternalLink, Calendar, Tag, Users } from "lucide-react";
 import { findCategory } from "../data/projects";
 import { NotFound } from "./NotFound";
-import { useState, useRef, useEffect } from "react";
+import { PhotoExplorer } from "../components/PhotoExplorer";
 import { publicAssetUrl } from "../publicAssetUrl";
 
 export function ProjectDetail() {
@@ -41,197 +41,60 @@ export function ProjectDetail() {
 }
 
 function FotografieLayout({ project, categoryData, category, navigate }: any) {
-  const allImages = [project.imageUrl, ...(project.additionalImages || [])];
-  const [lightboxOpen, setLightboxOpen] = useState(false);
-  const [selectedImage, setSelectedImage] = useState(0);
-  const heroRef = useRef(null);
-  const { scrollY } = useScroll();
-  const heroOpacity = useTransform(scrollY, [0, 300], [1, 0]);
-  const heroScale = useTransform(scrollY, [0, 500], [1, 1.2]);
-
-  const openLightbox = (index: number) => {
-    setSelectedImage(index);
-    setLightboxOpen(true);
-  };
-
-  const closeLightbox = () => {
-    setLightboxOpen(false);
-  };
-
-  const nextImage = () => {
-    setSelectedImage((prev) => (prev + 1) % allImages.length);
-  };
-
-  const prevImage = () => {
-    setSelectedImage(
-      (prev) => (prev - 1 + allImages.length) % allImages.length,
-    );
-  };
-
-  useEffect(() => {
-    const handleKeyPress = (e: KeyboardEvent) => {
-      if (!lightboxOpen) return;
-
-      if (e.key === "Escape") {
-        closeLightbox();
-      } else if (e.key === "ArrowLeft") {
-        prevImage();
-      } else if (e.key === "ArrowRight") {
-        nextImage();
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyPress);
-    return () => window.removeEventListener("keydown", handleKeyPress);
-  }, [lightboxOpen, selectedImage]);
+  // Titelbild kann auch in der Galerie stehen: jedes Foto nur einmal zeigen
+  const allImages = [
+    ...new Set<string>([project.imageUrl, ...(project.additionalImages || [])]),
+  ].map(publicAssetUrl);
 
   return (
     <>
       <div className="min-h-screen bg-black">
-        {/* Hero Section with Parallax */}
-        <div
-          ref={heroRef}
-          className="relative h-[65vh] sm:h-[75vh] overflow-hidden">
-          <motion.div className="absolute inset-0" style={{ scale: heroScale }}>
-            <img
-              src={publicAssetUrl(allImages[0])}
-              alt={project.title}
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/20 to-transparent" />
-          </motion.div>
-
-          <motion.div
-            className="relative h-full flex flex-col justify-between p-6 sm:p-10"
-            style={{ opacity: heroOpacity }}>
-            <motion.button
+        {/* Titel steht auf Schwarz, nicht mehr auf einem Foto */}
+        <section className="flex flex-col h-[calc(100svh-5rem)] min-h-[640px] bg-neutral-950">
+          <motion.header
+            className="px-4 sm:px-8 pt-5 text-white"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}>
+            <button
               onClick={() => navigate(`/${category}`)}
-              className="flex items-center gap-2 text-white/80 hover:text-white transition-colors w-fit"
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              whileHover={{ x: -4 }}>
-              <ArrowLeft className="w-5 h-5" />
+              className="flex items-center gap-2 text-sm text-white/70 hover:text-white transition-colors">
+              <ArrowLeft className="w-4 h-4" />
               <span>Zurück zu {categoryData.label}</span>
-            </motion.button>
-
-            <div className="flex-1 flex items-center justify-center">
-              <motion.div
-                className="text-center space-y-4 sm:space-y-6 max-w-5xl"
-                initial={{ opacity: 0, y: 40 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.2 }}>
-                <motion.div
-                  className="w-20 h-1 rounded-full mx-auto"
-                  style={{ backgroundColor: categoryData.color }}
-                  initial={{ width: 0 }}
-                  animate={{ width: 80 }}
-                  transition={{ delay: 0.4, duration: 0.8 }}
-                />
-                <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl tracking-tighter text-white">
-                  {project.title}
-                </h1>
-                <p className="text-lg sm:text-xl text-white/70 leading-relaxed max-w-3xl mx-auto">
-                  {project.description}
-                </p>
-                <div className="flex flex-wrap justify-center gap-6 pt-2 text-sm text-white/60">
-                  <div className="flex items-center gap-2">
-                    <Calendar className="w-4 h-4" />
-                    <span>{project.date}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Tag className="w-4 h-4" />
-                    <span>{project.category}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span>{allImages.length} Photos</span>
-                  </div>
-                </div>
-              </motion.div>
+            </button>
+            <div
+              className="w-12 h-1 rounded-full mt-4 mb-2"
+              style={{ backgroundColor: categoryData.color }}
+            />
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl tracking-tighter">
+              {project.title}
+            </h1>
+            <p className="mt-1 text-sm sm:text-base text-white/70 max-w-3xl">
+              {project.description}
+            </p>
+            <div className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-xs sm:text-sm text-white/60">
+              {project.date && (
+                <span className="flex items-center gap-2">
+                  <Calendar className="w-4 h-4" />
+                  {project.date}
+                </span>
+              )}
+              {project.category && (
+                <span className="flex items-center gap-2">
+                  <Tag className="w-4 h-4" />
+                  {project.category}
+                </span>
+              )}
+              <span>{allImages.length} Fotos</span>
             </div>
+          </motion.header>
 
-            <motion.div
-              className="flex justify-center pb-4"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 1, duration: 0.8 }}>
-              <div className="text-white/60 text-xs sm:text-sm animate-bounce">
-                Skrollen für mehr
-              </div>
-            </motion.div>
-          </motion.div>
-        </div>
-
-        {/* Smooth Transition - shorter */}
-        <div className="relative h-20 bg-gradient-to-b from-transparent via-white/60 to-white -mt-20" />
-
-        {/* Gallery Section */}
-        <div className="bg-white px-4 sm:px-8 pb-20 pt-8">
-          <div className="max-w-7xl mx-auto">
-            <div className="grid grid-cols-1 md:grid-cols-6 gap-6 auto-rows-[150px]">
-              {allImages.slice(1).map((image, index) => {
-                // Different size patterns for variety - mixed widths and heights
-                const patterns = [
-                  { cols: 2, rows: 2 }, // Small square
-                  { cols: 3, rows: 4 }, // Wide tall
-                  { cols: 2, rows: 5 }, // Narrow very tall
-                  { cols: 4, rows: 2 }, // Wide short
-                  { cols: 2, rows: 3 }, // Medium portrait
-                  { cols: 3, rows: 3 }, // Big square
-                  { cols: 4, rows: 4 }, // Very large
-                  { cols: 2, rows: 2 }, // Small square
-                  { cols: 3, rows: 2 }, // Wide short
-                  { cols: 2, rows: 4 }, // Narrow tall
-                  { cols: 6, rows: 3 }, // Full width
-                  { cols: 3, rows: 5 }, // Wide very tall
-                ];
-                const pattern = patterns[index % patterns.length];
-
-                return (
-                  <motion.div
-                    key={index}
-                    className="group relative overflow-hidden rounded-2xl bg-gray-50 cursor-pointer"
-                    style={{
-                      gridColumn: `span ${pattern.cols}`,
-                      gridRow: `span ${pattern.rows}`,
-                    }}
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
-                    viewport={{ once: true, margin: "-100px" }}
-                    transition={{ delay: index * 0.08, duration: 0.6 }}
-                    whileHover={{ scale: 1.02, y: -8 }}
-                    onClick={() => openLightbox(index + 1)}>
-                    <img
-                      src={publicAssetUrl(image)}
-                      alt={`${project.title} - Photo ${index + 2}`}
-                      className="w-full h-full object-cover transition-all duration-700 group-hover:scale-110"
-                      loading="lazy"
-                    />
-                    <div
-                      className="absolute inset-0 opacity-0 group-hover:opacity-30 transition-opacity duration-500"
-                      style={{
-                        background: `linear-gradient(135deg, ${categoryData.color}40, transparent)`,
-                      }}
-                    />
-                    <motion.div
-                      className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                      initial={false}>
-                      <div
-                        className="px-6 py-3 rounded-full text-white backdrop-blur-sm border-2"
-                        style={{
-                          backgroundColor: categoryData.color + "90",
-                          borderColor: categoryData.color,
-                        }}>
-                        <span className="text-sm tracking-wide">
-                          Volle Grösse anzeigen
-                        </span>
-                      </div>
-                    </motion.div>
-                  </motion.div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
+          <PhotoExplorer
+            key={project.id}
+            images={allImages}
+            title={project.title}
+          />
+        </section>
 
         {/* About Section */}
         {project.fullDescription && (
@@ -319,84 +182,6 @@ function FotografieLayout({ project, categoryData, category, navigate }: any) {
         </div>
       </div>
 
-      {/* Enhanced Lightbox */}
-      <AnimatePresence>
-        {lightboxOpen && (
-          <motion.div
-            className="fixed inset-0 z-50 bg-black flex items-center justify-center"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={closeLightbox}>
-            <motion.button
-              onClick={closeLightbox}
-              className="absolute top-6 right-6 sm:top-10 sm:right-10 text-white/60 hover:text-white transition-colors z-20 p-2 rounded-full hover:bg-white/10"
-              whileHover={{ scale: 1.1, rotate: 90 }}
-              whileTap={{ scale: 0.9 }}>
-              <X className="w-8 h-8" />
-            </motion.button>
-
-            <motion.button
-              onClick={(e) => {
-                e.stopPropagation();
-                prevImage();
-              }}
-              className="absolute left-6 sm:left-10 text-white/60 hover:text-white transition-colors text-6xl z-20 p-4 rounded-full hover:bg-white/10"
-              whileHover={{ scale: 1.2, x: -5 }}
-              whileTap={{ scale: 0.9 }}>
-              ‹
-            </motion.button>
-
-            <motion.button
-              onClick={(e) => {
-                e.stopPropagation();
-                nextImage();
-              }}
-              className="absolute right-6 sm:right-10 text-white/60 hover:text-white transition-colors text-6xl z-20 p-4 rounded-full hover:bg-white/10"
-              whileHover={{ scale: 1.2, x: 5 }}
-              whileTap={{ scale: 0.9 }}>
-              ›
-            </motion.button>
-
-            <motion.div
-              key={selectedImage}
-              className="max-w-7xl max-h-[90vh] w-full px-20"
-              initial={{ opacity: 0, scale: 0.8, rotateY: 10 }}
-              animate={{ opacity: 1, scale: 1, rotateY: 0 }}
-              exit={{ opacity: 0, scale: 0.8, rotateY: -10 }}
-              transition={{ duration: 0.5, ease: "easeOut" }}
-              onClick={(e) => e.stopPropagation()}>
-              <img
-                src={publicAssetUrl(allImages[selectedImage])}
-                alt={`${project.title} - Photo ${selectedImage + 1}`}
-                className="w-full h-[70vh] object-contain rounded-lg"
-              />
-              <motion.div
-                className="text-center mt-6 space-y-2"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.3 }}>
-                <div className="text-white/80 text-lg tracking-wider">
-                  {selectedImage + 1} / {allImages.length}
-                </div>
-                <div
-                  className="w-32 h-1 mx-auto rounded-full"
-                  style={{ backgroundColor: categoryData.color }}
-                />
-              </motion.div>
-            </motion.div>
-
-            {/* Keyboard hint */}
-            <motion.div
-              className="absolute bottom-10 left-1/2 -translate-x-1/2 text-white/40 text-xs tracking-wider"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 1 }}>
-              Verwenden Sie die Pfeiltasten zur Navigation • ESC zum Schließen
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </>
   );
 }
