@@ -134,7 +134,7 @@
       "color": "#3b82f6",
       "beanie": "blue",
       "layout": "standard",
-      "visible": false,
+      "visible": true,
       "projects": [
         {
           "id": "coming-soon-webdev",
@@ -261,20 +261,6 @@
       "layout": "standard",
       "visible": true,
       "projects": [
-        {
-          "id": "projekt-my7fm9nn",
-          "title": "Neues Projekt",
-          "description": "",
-          "imageUrl": "/images/projekt-my7fm9nn/1798471737189-6dcc66de.png",
-          "date": "",
-          "category": "",
-          "fullDescription": {
-            "overview": "",
-            "challenge": "",
-            "solution": "",
-            "results": ""
-          }
-        },
         {
           "id": "coming-soon-other",
           "title": "coming soon",
