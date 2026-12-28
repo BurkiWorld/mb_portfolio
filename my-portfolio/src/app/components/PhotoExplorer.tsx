@@ -122,17 +122,30 @@ function arrange(ratios: number[], target: number, seed: number) {
   return best!;
 }
 
-/** Skaliert den Block auf den Ausschnitt und lässt schmale Fugen zwischen den Bildern. */
-function layout(ratios: number[], width: number, height: number, spreadX: number, spreadY: number, seed: number) {
-  const block = arrange(ratios, (width * spreadX) / (height * spreadY), seed);
-  const blockH = 1000 / block.ratio;
-  const scale = Math.min((width * spreadX) / 1000, (height * spreadY) / blockH);
+/** Durchschnittliche Bildgrösse in Ruhe, abhängig vom Ausschnitt. */
+const tileSize = (width: number, height: number) =>
+  Math.min(230, Math.max(105, Math.min(width, height) * 0.38));
+
+/**
+ * Setzt den Block in die Mitte des Feldes. Die Bilder behalten ihre kleine
+ * Grösse; erst wenn viele Fotos nicht mehr passen, wächst das Feld.
+ */
+function layout(ratios: number[], width: number, height: number, slack: number, seed: number) {
+  const block = arrange(ratios, width / height, seed);
+  const area = ratios.length * tileSize(width, height) ** 2;
+  let scale = Math.sqrt(area * block.ratio) / 1000;
+  // Passt alles auf eine Seite, darf der Block nicht über den Rand stehen
+  if (area < width * height) {
+    scale = Math.min(scale, (width - 2 * EDGE) / 1000, ((height - 2 * EDGE) * block.ratio) / 1000);
+  }
+  const blockW = 1000 * scale;
+  const blockH = blockW / block.ratio;
   const world = {
-    w: Math.max(width, 1000 * scale + 2 * EDGE),
-    h: Math.max(height, blockH * scale + 2 * EDGE),
+    w: Math.max(width * (1 + slack), blockW + 2 * EDGE),
+    h: Math.max(height * (1 + slack), blockH + 2 * EDGE),
   };
-  const left = (world.w - 1000 * scale) / 2;
-  const top = (world.h - blockH * scale) / 2;
+  const left = (world.w - blockW) / 2;
+  const top = (world.h - blockH) / 2;
   const boxes = block.boxes.map((b, i) => {
     const w = Math.min(b.w * scale - GAP, (b.h * scale - GAP) * ratios[i]);
     return { x: left + b.x * scale, y: top + b.y * scale, w, h: w / ratios[i] };
@@ -167,14 +180,12 @@ export function PhotoExplorer({
   const touch = useMemo(() => window.matchMedia("(pointer: coarse)").matches, []);
   const calm = useMemo(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
 
-  // Das Feld ist etwas grösser als der Ausschnitt, damit es etwas zu entdecken gibt.
-  // Am Handy deutlich breiter, damit die Bilder gross genug bleiben.
-  const spreadX = calm ? 1 : touch ? 1.9 : 1.12;
-  const spreadY = calm ? 1 : touch ? 1.25 : 1.12;
+  // Etwas Spielraum, damit sich das Feld bewegen lässt (am Handy mehr).
+  const slack = calm ? 0 : touch ? 0.2 : 0.08;
   const ratioKey = photos.map((p) => p?.ratio ?? 1).join();
   const { boxes, world } = useMemo(
-    () => layout(ratioKey.split(",").map(Number), size.w || 1, size.h || 1, spreadX, spreadY, seed),
-    [ratioKey, size.w, size.h, spreadX, spreadY, seed],
+    () => layout(ratioKey.split(",").map(Number), size.w || 1, size.h || 1, slack, seed),
+    [ratioKey, size.w, size.h, slack, seed],
   );
 
   const pointer = useRef({ x: 0, y: 0, active: false });
@@ -241,19 +252,21 @@ export function PhotoExplorer({
         lens = { x: at.x - offset.x, y: at.y - offset.y };
       }
       else if (!calm && p.active) lens = { x: p.x - offset.x, y: p.y - offset.y };
-      const radius = Math.max(220, Math.min(size.w, size.h) * 0.6);
+      const radius = tileSize(size.w, size.h) * 1.6;
 
       boxes.forEach((box, i) => {
         const el = tileRefs.current[i];
         if (!el) return;
         let { x, y } = box;
         let near = 0;
+        let over = false;
         if (lens) {
           const dx = box.x - lens.x;
           const dy = box.y - lens.y;
           // Abstand zum Bildrand, nicht zur Mitte
           const d = Math.hypot(Math.max(0, Math.abs(dx) - box.w / 2), Math.max(0, Math.abs(dy) - box.h / 2));
           near = Math.max(0, 1 - d / radius) ** 2.5;
+          over = d === 0;
           const dist = Math.hypot(dx, dy) || 1;
           if (dist < radius * 1.6 && d > 0) {
             const push = Math.sin((Math.PI * dist) / (radius * 1.6)) * radius * 0.12;
@@ -265,7 +278,8 @@ export function PhotoExplorer({
           x += Math.sin(time / 2600 + i * 1.7) * 2;
           y += Math.cos(time / 3100 + i * 2.3) * 2;
         }
-        const grow = lens ? 0.9 + 0.65 * near : 1;
+        // Nur das Bild unter der Maus wird deutlich grösser, Nachbarn kaum
+        const grow = over ? 1.6 : 1 + 0.08 * near;
         const s = Math.min(grow, (size.w * 0.92) / box.w, (size.h * 0.92) / box.h);
 
         const c = (current.current[i] ??= { x: size.w / 2 - offset.x, y: size.h / 2 - offset.y, w: box.w, h: box.h, s: 0.2, f: 0 });
@@ -281,7 +295,7 @@ export function PhotoExplorer({
         el.style.transform = `translate3d(${c.x - c.w / 2 + offset.x}px, ${c.y - c.h / 2 + offset.y}px, 0) scale(${c.s})`;
         el.style.borderRadius = `${4 + (1 - c.f) * Math.min(c.w, c.h) * 0.07}px`;
         el.style.opacity = `${0.6 + 0.4 * c.f}`;
-        el.style.zIndex = `${1 + Math.round(c.f * 100)}`;
+        el.style.zIndex = `${Math.round(c.s * 100)}`;
       });
       frame = requestAnimationFrame(tick);
     };
